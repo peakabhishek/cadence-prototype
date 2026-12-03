@@ -1,0 +1,79 @@
+{
+ "01-today-note.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "02-sheet-open-one-entry.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "03-keyboard-undo-ring-on-view.png": {
+  "differing_px": 33768,
+  "bbox_device_px": [
+   128,
+   168,
+   2751,
+   1799
+  ]
+ },
+ "04-mouse-undo-ring-on-view.png": {
+  "differing_px": 33768,
+  "bbox_device_px": [
+   128,
+   168,
+   2751,
+   1799
+  ]
+ },
+ "05-plain-mouse-click-on-view-no-ring.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "06-ring-cleared-on-blur.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "07-ring-cleared-on-pointerdown.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "08-review-button-ring-after-keyboard-undo.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "08b-review-button-after-mouse-undo.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "09-row-choice-button-ring.png": {
+  "differing_px": 0,
+  "bbox_device_px": null
+ },
+ "10-last-row-by-mouse-fallback.png": {
+  "differing_px": 33768,
+  "bbox_device_px": [
+   128,
+   168,
+   2751,
+   1799
+  ]
+ },
+ "11-day-boundary-midnight-ring.png": {
+  "differing_px": 23304,
+  "bbox_device_px": [
+   128,
+   168,
+   2751,
+   1799
+  ]
+ },
+ "12-short-window-ring-on-view.png": {
+  "differing_px": 15104,
+  "bbox_device_px": [
+   80,
+   168,
+   2119,
+   1039
+  ]
+ }
+}

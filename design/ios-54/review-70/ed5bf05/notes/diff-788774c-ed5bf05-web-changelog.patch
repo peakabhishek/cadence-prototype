@@ -1,0 +1,55 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index b3f9848..12c9539 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -13,6 +13,7 @@ All notable changes to Cadence. Versions are git tags on `main` (`vX.Y.Z`), cut
+ - **No blind cross-site writes, no DNS rebinding (PR #61 review, Tony):** before any work, every request must carry `Host: 127.0.0.1:<port>` or `localhost:<port>` for the port the server listens on (403 `forbidden_origin`; reads too, so a rebinding page can't read the goals or start the `GET /api/data` load). Every write (`POST /api/config`, `/api/held/resolve`, `/api/held/ack`; `PUT /api/data`, `/api/pending/<id>`; `DELETE /api/pending/<id>`) with an `Origin` must come from `http://127.0.0.1:<port>` or `http://localhost:<port>` (403 `forbidden_origin`), and with a body must say `Content-Type: application/json`, any charset (415 `json_required`). A bodiless DELETE needs no Content-Type. The staging copy keeps its tunnel Host (its token gate covers it) but refuses form bodies too. `cadence-held-kept.log` now keeps only its newest 1,000 lines.
+ 
+ ### Fixed
++- **Today view focus ring when Undo falls back to #view (#68):** `#view` had `outline: none`, so the Undo fallback left no ring. `#view:focus-visible` and `#view.kb-ring` now use `outline: 2px solid var(--leaf)` with `outline-offset: -2px`. After Undo moves focus to `#view`, the page adds `kb-ring` so a mouse-clicked Undo shows the ring too; the class clears on blur and on the next pointerdown. A plain mouse click on `#view` shows no ring. Probe g reads the Review button's ring width from the stylesheet, not the computed style.
+ - **Late apply after a #55 hold must not apply on a later pass (#58, Steve's #60 nit 3):** a file held by a #55-only Mac (no snapshot) correctly kept the Mac's fields on the first late apply, but a second pass could apply the phone's name and time box silently. The first late apply now records a since-floor snapshot, so later passes keep the no-stamp rule. Adds and sessions still apply across IST midnight (merge case 97).
+ - **Review sheet: after Keep all, focus the first leftover and leave groups in place (#62):** keyboard focus landed on the sheet itself; it now moves to the first leftover choice button (the first remaining held row's Keep, Use or Add). When nothing is left, the sheet still closes and focus goes to the Today view. After Undo of Keep all, focus returns to the Keep all button, or to the first choice if Keep all is not on the sheet; if Keep all had closed the sheet, Undo reopens it as it was. After Undo of a single row, focus returns to that row's first choice, even when Keep all is still visible. After Undo of the last single leftover choice, the sheet stays closed and focus goes to the Review button on the Today note that comes back; the button is jumped into view (instant, clear of a sticky header and the focus ring) if it had been scrolled away. Fallback to the Today view is only when that button is not rendered or is hidden, never to the page body. In frame 13b, the Focus session group dropped below the held add once its edit was gone; group order now stays stable by the original sort key.
+ - **Review sheet: "Keep Mac's version for all" covers goal edits only (PR #61 review, Steve):** it also dropped held goal adds. Now held adds, sessions, removes, restores and unreadable rows all keep their own choice, in the sheet and in the server's and the phone's `keep_all`.
+diff --git a/web/app.css b/web/app.css
+index d1e0d81..1e74c1e 100644
+--- a/web/app.css
++++ b/web/app.css
+@@ -39,6 +39,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+ .ltabs a.on{background:var(--leaf-wash);color:var(--leaf-deep)}
+ .lbar .date{justify-self:end;font-size:var(--fs-banner-title);font-weight:500;color:var(--text-muted);text-align:right}
+ .view{flex:1;display:flex;flex-direction:column;min-height:0;outline:none}
++/* #68: Undo fallback to #view. Inset ring (Iris). .kb-ring covers script focus after a mouse Undo. */
++#view:focus-visible,#view.kb-ring{outline:2px solid var(--leaf);outline-offset:-2px}
+ 
+ /* The quiet footer is for grove and week screens; on the morning desk the
+    honesty line under Start focusing does that job (Iris, PR #2 review). */
+diff --git a/web/review-sheet.js b/web/review-sheet.js
+index 21f2c8a..3efe663 100644
+--- a/web/review-sheet.js
++++ b/web/review-sheet.js
+@@ -425,7 +425,14 @@
+       return;
+     }
+     var t = $("view");
+-    if (t && t.focus) t.focus({ preventScroll: true });
++    if (t && t.focus) {
++      t.focus({ preventScroll: true });
++      t.classList.add("kb-ring");
++    }
++  }
++  function clearViewKbRing() {
++    var t = $("view");
++    if (t) t.classList.remove("kb-ring");
+   }
+ 
+   function ackNote() {
+@@ -605,6 +612,9 @@
+     D = deps;
+     document.addEventListener("click", onClick);
+     document.addEventListener("keydown", onKey);
++    document.addEventListener("pointerdown", clearViewKbRing, true);
++    var t = $("view");
++    if (t) t.addEventListener("blur", clearViewKbRing);
+   }
+ 
+   return { init: init, isOpen: function () { return S.open; }, pendingCount: pendingCount,

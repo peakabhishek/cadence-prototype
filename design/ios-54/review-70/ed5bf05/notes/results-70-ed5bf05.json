@@ -1,0 +1,733 @@
+{
+ "label": "ed5bf05",
+ "tree": "/workspace/cadence-r70-ed5bf05",
+ "cases": {
+  "base": {
+   "rules": {
+    "rules": [
+     {
+      "sheet": "app.css",
+      "sel": ".view",
+      "css": "flex: 1 1 0%; display: flex; flex-direction: column; min-height: 0px; outline: none;"
+     },
+     {
+      "sheet": "app.css",
+      "sel": "#view:focus-visible, #view.kb-ring",
+      "css": "outline: 2px solid var(--leaf); outline-offset: -2px;"
+     }
+    ],
+    "leaf": "#1B5E3B"
+   },
+   "tokens": {
+    "--shadow-dialog": "0 1px 0 rgba(92, 61, 46, 0.06), 0 28px 64px -16px rgba(42, 33, 24, 0.48)",
+    "--plant-dry-6": "#AE8F5C",
+    "--s-5": "24px",
+    "--r-chrome": "8px",
+    "--plant-leaf-3": "#2A6842",
+    "--fs-nav": "15px",
+    "--button-h": "56px",
+    "--r-sheet": "24px",
+    "--wither-light": "#F6EBDD",
+    "--s-page": "64px",
+    "--s-1": "4px",
+    "--plant-stem": "#5C8A50",
+    "--s-8": "48px",
+    "--chrome-line": "#E0D2BF",
+    "--split-narrow": "1280px",
+    "--fs-banner-body": "14.5px",
+    "--plant-leaf-1": "#2F7148",
+    "--shortfall": "#B98A62",
+    "--wither-ink": "#74492B",
+    "--on-leaf": "#F7F0E6",
+    "--wither-leaf": "#8B5E3C",
+    "--success": "#1B5E3B",
+    "--s-6": "32px",
+    "--plant-dry-stem": "#8A6D45",
+    "--fs-banner-title": "16px",
+    "--leaf-wash": "#E6EEE3",
+    "--text-muted": "#5C5146",
+    "--line": "#E6D7C4",
+    "--bg": "#F7F0E6",
+    "--track": "#EFE4D5",
+    "--plant-leaf-2": "#3A8052",
+    "--radio-idle": "#B9A790",
+    "--field-h": "56px",
+    "--window-light-1": "#E3B5A0",
+    "--leaf-deep": "#0F3D27",
+    "--chrome": "#EFE6DA",
+    "--fs-title-grove": "40px",
+    "--terracotta": "#C45C2A",
+    "--fs-end-title": "52px",
+    "--plant-leaf-4": "#357A4D",
+    "--fs-dialog-title": "32px",
+    "--fs-timer": "76px",
+    "--soil": "#5C3D2E",
+    "--short-badge-line": "#D9BFA2",
+    "--lh-body": "1.45",
+    "--split-wide": "1440px",
+    "--split-plant-max": "780px",
+    "--plant-dry-1": "#B39566",
+    "--fs-badge": "14.5px",
+    "--s-card": "22px",
+    "--sun": "#F6D9A8",
+    "--font-ui": "\"Source Sans 3\", system-ui, sans-serif",
+    "--shadow-primary": "inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 22px -12px rgba(15, 61, 39, 0.7)",
+    "--plant-dry-2": "#A99A5A",
+    "--fs-button": "17px",
+    "--shadow-card": "0 1px 0 rgba(92, 61, 46, 0.06), 0 8px 24px -12px rgba(92, 61, 46, 0.18)",
+    "--fs-title-laptop": "44px",
+    "--nav-h": "40px",
+    "--fs-timer-laptop": "120px",
+    "--fs-title": "32px",
+    "--sill-edge": "#D6C2A8",
+    "--s-3": "12px",
+    "--scrim": "rgba(42, 33, 24, 0.38)",
+    "--fs-title-sheet": "34px",
+    "--s-2": "8px",
+    "--glow-wash": "#F9F3EA",
+    "--fs-hero-number": "64px",
+    "--fs-tally-laptop": "60px",
+    "--button-h-laptop": "58px",
+    "--fs-caption": "13px",
+    "--r-input": "12px",
+    "--plant-young-1": "#5E9A5C",
+    "--short-card": "#FBF4EC",
+    "--shadow-sheet": "0 1px 0 rgba(92, 61, 46, 0.06), 0 30px 60px -24px rgba(92, 61, 46, 0.35)",
+    "--url-bg": "#FBF6EF",
+    "--plant-dry-4": "#9C7A4A",
+    "--fs-body": "17px",
+    "--window-light-2": "#E6CF9E",
+    "--reason-chip": "#E7D6C4",
+    "--wither-bg": "#F3E6D6",
+    "--fs-wordmark-laptop": "27px",
+    "--plant-leaf-5": "#44875A",
+    "--window-light-3": "#B9CDAF",
+    "--split-plant-min": "584px",
+    "--chrome-h": "46px",
+    "--fs-hero-laptop": "84px",
+    "--leaf": "#1B5E3B",
+    "--text": "#2A2118",
+    "--fs-label": "13px",
+    "--sill-top": "#EADBC7",
+    "--r-pill": "999px",
+    "--icon-stroke": "1.75px",
+    "--font-display": "\"Fraunces\", Georgia, serif",
+    "--short-card-line": "#E5CFB6",
+    "--s-panel": "40px",
+    "--plant-young-3": "#579457",
+    "--sill-bot": "#E1CFB8",
+    "--plant-dry-3": "#BFA071",
+    "--surface": "#FFFBF6",
+    "--time-box-w": "104px",
+    "--r-card": "16px",
+    "--plant-young-2": "#6AA466",
+    "--wither-chrome": "#ECDDCB",
+    "--tap-min": "44px",
+    "--s-7": "40px",
+    "--plant-dry-5": "#B2A068",
+    "--fs-wordmark": "20px",
+    "--s-4": "16px"
+   },
+   "today_text": "1 phone change to review Review",
+   "view": {
+    "active": "BODY",
+    "activeIsView": false,
+    "activeIsBody": true,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": false,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   },
+   "sheet_text": "Held changes from your phone Your Mac didn’t apply this change, to avoid overwriting newer edits. Nothing changes until you choose. Synthetic Focus Name: Synthetic Deep work (Mac has Synthetic Focus) You also changed the name on this Mac Keep Mac’s version Use phone’s version Closing keeps every change held. Close"
+  },
+  "keyboard-undo-fallback": {
+   "after_undo": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view kb-ring",
+    "kbRing": true,
+    "viewFocusVisible": true,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "activeFocusVisible": true,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   },
+   "after_tab_blur": {
+    "active": "INPUT[edit-goal]",
+    "activeIsView": false,
+    "activeIsBody": false,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": false,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "activeFocusVisible": true,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   },
+   "after_tab_focus": {
+    "el": "edit-goal",
+    "focusVisible": true,
+    "style": "none",
+    "width": "3px",
+    "color": "rgb(42, 33, 24)",
+    "offset": "0px"
+   }
+  },
+  "mouse-undo-fallback": {
+   "after_undo": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view kb-ring",
+    "kbRing": true,
+    "viewFocusVisible": false,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   },
+   "blank_point": {
+    "x": 1336,
+    "y": 860,
+    "hit": "right"
+   },
+   "after_pointerdown_on_view": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   }
+  },
+  "plain-mouse-click": {
+   "before": {
+    "active": "BODY",
+    "activeIsView": false,
+    "activeIsBody": true,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": false,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   },
+   "blank_point": {
+    "x": 1336,
+    "y": 860,
+    "hit": "right"
+   },
+   "after_click": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   }
+  },
+  "pointerdown-outside-view": {
+   "ring_up": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view kb-ring",
+    "kbRing": true,
+    "viewFocusVisible": true,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "activeFocusVisible": true,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   },
+   "after_header_click": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   }
+  },
+  "review-button-ring": {
+   "kb_undo_visible_review": {
+    "view": {
+     "active": "BUTTON[review]",
+     "activeIsView": false,
+     "activeIsBody": false,
+     "viewClass": "view",
+     "kbRing": false,
+     "viewFocusVisible": false,
+     "viewFocus": false,
+     "viewOutline": {
+      "style": "none",
+      "width": "3px",
+      "color": "rgb(42, 33, 24)",
+      "offset": "0px"
+     },
+     "viewRect": {
+      "x": 64,
+      "y": 84,
+      "w": 1312,
+      "h": 816
+     },
+     "activeOutline": {
+      "style": "solid",
+      "width": "2px",
+      "color": "rgb(27, 94, 59)",
+      "offset": "2px"
+     },
+     "activeFocusVisible": true,
+     "scrollY": 0,
+     "innerH": 900,
+     "docH": 900
+    },
+    "ring": {
+     "el": "review",
+     "focusVisible": true,
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "2px"
+    }
+   }
+  },
+  "review-button-mouse": {
+   "mouse_undo_visible_review": {
+    "view": {
+     "active": "BUTTON[review]",
+     "activeIsView": false,
+     "activeIsBody": false,
+     "viewClass": "view",
+     "kbRing": false,
+     "viewFocusVisible": false,
+     "viewFocus": false,
+     "viewOutline": {
+      "style": "none",
+      "width": "3px",
+      "color": "rgb(42, 33, 24)",
+      "offset": "0px"
+     },
+     "viewRect": {
+      "x": 64,
+      "y": 84,
+      "w": 1312,
+      "h": 816
+     },
+     "activeOutline": {
+      "style": "none",
+      "width": "3px",
+      "color": "rgb(27, 94, 59)",
+      "offset": "0px"
+     },
+     "activeFocusVisible": false,
+     "scrollY": 0,
+     "innerH": 900,
+     "docH": 900
+    },
+    "ring": {
+     "el": "review",
+     "focusVisible": false,
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "0px"
+    }
+   }
+  },
+  "choice-ring": {
+   "choice_use": {
+    "el": "use",
+    "focusVisible": true,
+    "style": "solid",
+    "width": "2px",
+    "color": "rgb(27, 94, 59)",
+    "offset": "2px"
+   },
+   "next_button": {
+    "el": "close",
+    "focusVisible": true,
+    "style": "solid",
+    "width": "2px",
+    "color": "rgb(27, 94, 59)",
+    "offset": "2px"
+   },
+   "view_during_sheet": {
+    "active": "BUTTON[close]",
+    "activeIsView": false,
+    "activeIsBody": false,
+    "viewClass": "view",
+    "kbRing": false,
+    "viewFocusVisible": false,
+    "viewFocus": false,
+    "viewOutline": {
+     "style": "none",
+     "width": "3px",
+     "color": "rgb(42, 33, 24)",
+     "offset": "0px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "2px"
+    },
+    "activeFocusVisible": true,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   }
+  },
+  "last-row-by-mouse": {
+   "after_last_row_mouse": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view kb-ring",
+    "kbRing": true,
+    "viewFocusVisible": false,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 816
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "activeFocusVisible": false,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 900
+   }
+  },
+  "close-sheet": {
+   "after_escape": {
+    "view": {
+     "active": "BUTTON[review]",
+     "activeIsView": false,
+     "activeIsBody": false,
+     "viewClass": "view",
+     "kbRing": false,
+     "viewFocusVisible": false,
+     "viewFocus": false,
+     "viewOutline": {
+      "style": "none",
+      "width": "3px",
+      "color": "rgb(42, 33, 24)",
+      "offset": "0px"
+     },
+     "viewRect": {
+      "x": 64,
+      "y": 84,
+      "w": 1312,
+      "h": 816
+     },
+     "activeOutline": {
+      "style": "solid",
+      "width": "2px",
+      "color": "rgb(27, 94, 59)",
+      "offset": "2px"
+     },
+     "activeFocusVisible": true,
+     "scrollY": 0,
+     "innerH": 900,
+     "docH": 900
+    },
+    "ring": {
+     "el": "review",
+     "focusVisible": true,
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "2px"
+    }
+   }
+  },
+  "day-boundary": {
+   "header_before": "Thursday 26 Nov",
+   "header_after": "Friday 27 Nov",
+   "after_undo": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view kb-ring",
+    "kbRing": true,
+    "viewFocusVisible": true,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "viewRect": {
+     "x": 64,
+     "y": 84,
+     "w": 1312,
+     "h": 817.671875
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "activeFocusVisible": true,
+    "scrollY": 0,
+    "innerH": 900,
+    "docH": 902
+   }
+  },
+  "short-window": {
+   "after_undo": {
+    "active": "#view",
+    "activeIsView": true,
+    "activeIsBody": false,
+    "viewClass": "view kb-ring",
+    "kbRing": true,
+    "viewFocusVisible": true,
+    "viewFocus": true,
+    "viewOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "viewRect": {
+     "x": 40,
+     "y": 84,
+     "w": 1020,
+     "h": 649.1875
+    },
+    "activeOutline": {
+     "style": "solid",
+     "width": "2px",
+     "color": "rgb(27, 94, 59)",
+     "offset": "-2px"
+    },
+    "activeFocusVisible": true,
+    "scrollY": 0,
+    "innerH": 520,
+    "docH": 733
+   }
+  }
+ },
+ "errors": {
+  "base": [],
+  "keyboard-undo-fallback": [],
+  "mouse-undo-fallback": [],
+  "plain-mouse-click": [],
+  "pointerdown-outside-view": [],
+  "review-button-ring": [],
+  "review-button-mouse": [],
+  "choice-ring": [],
+  "last-row-by-mouse": [],
+  "close-sheet": [],
+  "day-boundary": [],
+  "short-window": []
+ }
+}

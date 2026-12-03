@@ -1,0 +1,100 @@
+[
+ {
+  "edge": "left edge (over the card)",
+  "ring_rgb": [
+   27,
+   94,
+   59
+  ],
+  "bg_rgb": [
+   244,
+   236,
+   226
+  ],
+  "contrast": 6.62
+ },
+ {
+  "edge": "bottom edge",
+  "ring_rgb": [
+   27,
+   94,
+   59
+  ],
+  "bg_rgb": [
+   246,
+   239,
+   229
+  ],
+  "contrast": 6.79
+ },
+ {
+  "edge": "top edge, over the left card",
+  "ring_rgb": [
+   27,
+   94,
+   59
+  ],
+  "bg_rgb": [
+   247,
+   241,
+   230
+  ],
+  "contrast": 6.89
+ },
+ {
+  "edge": "top edge, over the scene panel",
+  "ring_rgb": [
+   152,
+   180,
+   161
+  ],
+  "bg_rgb": [
+   252,
+   245,
+   234
+  ],
+  "contrast": 2.07
+ },
+ {
+  "edge": "right edge, y=400 (scene)",
+  "ring_rgb": [
+   134,
+   167,
+   146
+  ],
+  "bg_rgb": [
+   250,
+   242,
+   231
+  ],
+  "contrast": 2.38
+ },
+ {
+  "edge": "right edge, y=900 (scene)",
+  "ring_rgb": [
+   94,
+   140,
+   114
+  ],
+  "bg_rgb": [
+   249,
+   243,
+   234
+  ],
+  "contrast": 3.48
+ },
+ {
+  "edge": "right edge, y=1400 (scene)",
+  "ring_rgb": [
+   54,
+   113,
+   81
+  ],
+  "bg_rgb": [
+   248,
+   240,
+   232
+  ],
+  "contrast": 5.12
+ }
+]
