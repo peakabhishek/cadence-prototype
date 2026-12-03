@@ -1,0 +1,172 @@
+{
+ "found": {
+  "tag": "BUTTON",
+  "act": "tab",
+  "text": "Today",
+  "className": "on",
+  "vis": true,
+  "outline": "rgb(27, 94, 59) solid 2px",
+  "outlineWidth": "2px",
+  "outlineOffset": "2px",
+  "leaf": "#1B5E3B",
+  "iosTint": "#1B5E3B"
+ },
+ "probe": {
+  "tab_1": {
+   "tag": "BUTTON",
+   "act": "add",
+   "text": "",
+   "className": "navbtn",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_2": {
+   "tag": "BUTTON",
+   "act": "sync-sheet",
+   "text": "Last synced 9:41 PM",
+   "className": "status",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_3": {
+   "tag": "BUTTON",
+   "act": "remove",
+   "text": "Remove",
+   "className": "rm",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_4": {
+   "tag": "DIV",
+   "act": "open-goal",
+   "text": "Write the weekly review\n25 / 45 min",
+   "className": "row goal",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_5": {
+   "tag": "BUTTON",
+   "act": "remove",
+   "text": "Remove",
+   "className": "rm",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_6": {
+   "tag": "DIV",
+   "act": "open-goal",
+   "text": "Read one paper\n25 / 25 min",
+   "className": "row goal",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_7": {
+   "tag": "BUTTON",
+   "act": "remove",
+   "text": "Remove",
+   "className": "rm",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_8": {
+   "tag": "DIV",
+   "act": "open-goal",
+   "text": "Gym\nNot yet",
+   "className": "row goal",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_9": {
+   "tag": "BUTTON",
+   "act": "remove",
+   "text": "Remove",
+   "className": "rm",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_10": {
+   "tag": "DIV",
+   "act": "open-goal",
+   "text": "Plan Friday\u2019s demo\n0 / 25 min",
+   "className": "row goal",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_11": {
+   "tag": "BUTTON",
+   "act": "add",
+   "text": "Add goal",
+   "className": "row addrow",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_12": {
+   "tag": "BUTTON",
+   "act": "start-pick",
+   "text": "Start focusing",
+   "className": "btn pri",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  },
+  "tab_13": {
+   "tag": "BUTTON",
+   "act": "tab",
+   "text": "Today",
+   "className": "on",
+   "vis": true,
+   "outline": "rgb(27, 94, 59) solid 2px",
+   "outlineWidth": "2px",
+   "outlineOffset": "2px",
+   "leaf": "#1B5E3B",
+   "iosTint": "#1B5E3B"
+  }
+ }
+}

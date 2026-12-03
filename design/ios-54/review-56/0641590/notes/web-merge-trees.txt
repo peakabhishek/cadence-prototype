@@ -1,0 +1,21 @@
+web/ blob comparison at 0641590 vs parents c95b300 and 43a01b0 (main).
+
+Clean 3-way auto-merge (HEAD == git merge-file of both parents against merge-base 57cfcda):
+  web/cadence-config.js
+  web/cadence-store.js
+
+Took main 43a01b0 unchanged:
+  web/app.js web/index.html web/ios-tokens.css (comment only vs c95b300)
+  web/phone-merge.js web/review-sheet.css web/review-sheet.js
+  web/sync-copy.js web/week.js
+
+Kept #56 c95b300 unchanged:
+  web/phone-app.js web/phone-boot.js web/phone-haptics.js
+  web/phone-sync.js web/phone-ui.css web/phone-view.js web/phone.html
+
+Identical on all three:
+  web/app.css web/fonts.css web/goals.js web/pending.js web/phone.css
+  web/save-client.js web/session.js web/tokens.css web/wake-lock.js
+  web/plants/* web/fonts/*
+
+No UI file contains a hand-edited conflict resolution.

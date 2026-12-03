@@ -1,0 +1,475 @@
+{
+  "head": "0641590ded4cc9b79565f9d489476e34e27b92fa",
+  "baseline": "c95b30081c4006302fac4b4c6fa23763ae114422",
+  "only_old": [],
+  "only_new": [],
+  "mismatches": [],
+  "all_byte_identical": true,
+  "files": [
+    {
+      "name": "B-01-today.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-02-focus.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-03-add-goal.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-04-six-goal-limit.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-05-empty-first-run.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-06-loading.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-07-offline.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-08-error.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-09-day-boundary.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-09a-focus-running-past-midnight.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-11-sync-failed.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-12-conflict.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-12b-conflict-kept-mac.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-13-parked-a-before-sync.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-14-parked-b-moving.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-15-parked-c-move-in-disabled.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-16-parked-d-move-in-enabled.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-17-parked-e-moved-in.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-19-sync-queued.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-19b-offline-hit-row-queued.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-20-waiting-for-mac.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-20b-waiting-new-goal-row.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-21-mac-needs-update.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-23-phone-clock-off.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "B-24-sync-held.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "X-focus-visible-today.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "proto-07-six-goals.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "proto-12-giveup-confirm.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "proto-13-gave-up.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "proto-14-grew.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    },
+    {
+      "name": "proto-s01-empty.png",
+      "old_size": [
+        780,
+        1688
+      ],
+      "new_size": [
+        780,
+        1688
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 1316640
+    }
+  ]
+}

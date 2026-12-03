@@ -1,0 +1,384 @@
+{
+  "head": "0641590ded4cc9b79565f9d489476e34e27b92fa",
+  "baseline": "bd38491bb6f74108a1001d9de686874d3415ab90",
+  "only_old": [],
+  "only_new": [],
+  "mismatches": [],
+  "files": [
+    {
+      "name": "01-today-note-review.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "02-sheet-one-entry.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "03-sheet-many-scrolling.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "03b-sheet-many-scrolled-end.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "04-undo-keep-mac.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "05-undo-use-phone.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "06-last-resolved-note-gone.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "07-loading.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "07b-load-error-try-again.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "08-error-still-held.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "09-day-boundary-midnight-ist.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "10-closed-without-action.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "11-today-applied-note-once.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "12-sheet-empty.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "13-keep-for-all-helper.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "13-undo-keep-for-all.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "13b-keep-for-all-leaves-the-add-and-session-held.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "14-sheet-mixed-session-and-edit.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "15-remove-restore-no-extra-edits.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "15-sheet-remove-restore.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "15b-restore-parked-toast.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "16-today-applied-only.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "bulk-error-nothing-else-changed.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "focus-after-keep.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    },
+    {
+      "name": "helper-hidden-edits-only.png",
+      "old_size": [
+        2880,
+        1800
+      ],
+      "new_size": [
+        2880,
+        1800
+      ],
+      "byte_identical": true,
+      "identical": true,
+      "diff_px": 0,
+      "total": 5184000
+    }
+  ]
+}
