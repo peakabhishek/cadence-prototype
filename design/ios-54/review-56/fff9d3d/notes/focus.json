@@ -1,0 +1,75 @@
+{
+ "after_tab": {
+  "tag": "BODY",
+  "id": null,
+  "act": null,
+  "text": "Demo data, not synced\nToday\nThursday 26 Nov \u00b7\nLast synced 9:41 PM\n2 plants \u00b7 50m",
+  "className": "phone",
+  "outline": "rgb(42, 33, 24) none 3px",
+  "outlineColor": "rgb(42, 33, 24)",
+  "outlineWidth": "3px",
+  "outlineOffset": "0px",
+  "outlineStyle": "none",
+  "leaf": "#1B5E3B",
+  "iosTint": "#1B5E3B",
+  "iosTintComputed": "#1B5E3B"
+ },
+ "after_more_tabs": {
+  "tag": "BUTTON",
+  "id": null,
+  "act": "tab",
+  "text": "Today",
+  "className": "on",
+  "outline": "rgb(27, 94, 59) solid 2px",
+  "outlineColor": "rgb(27, 94, 59)",
+  "outlineWidth": "2px",
+  "outlineOffset": "2px",
+  "outlineStyle": "solid",
+  "leaf": "#1B5E3B",
+  "iosTint": "#1B5E3B",
+  "iosTintComputed": "#1B5E3B"
+ },
+ "ticks": [
+  {
+   "on": false,
+   "ariaHidden": null,
+   "role": null,
+   "tabIndex": -1,
+   "outline": "rgb(42, 33, 24) none 3px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "rgb(92, 81, 70)"
+  },
+  {
+   "on": true,
+   "ariaHidden": null,
+   "role": null,
+   "tabIndex": -1,
+   "outline": "rgb(247, 240, 230) none 3px",
+   "bg": "rgb(27, 94, 59)",
+   "border": "rgb(27, 94, 59)"
+  },
+  {
+   "on": false,
+   "ariaHidden": null,
+   "role": null,
+   "tabIndex": -1,
+   "outline": "rgb(42, 33, 24) none 3px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "rgb(92, 81, 70)"
+  },
+  {
+   "on": false,
+   "ariaHidden": null,
+   "role": null,
+   "tabIndex": -1,
+   "outline": "rgb(42, 33, 24) none 3px",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "rgb(92, 81, 70)"
+  }
+ ],
+ "leaf_vs_tint": {
+  "leaf": "#1B5E3B",
+  "ios-tint": "#1B5E3B",
+  "leaf-deep": "#0F3D27"
+ }
+}
