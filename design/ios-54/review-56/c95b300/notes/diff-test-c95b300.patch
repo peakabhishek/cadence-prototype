@@ -1,0 +1,50 @@
+diff --git a/tests/js/phone_sync_test.js b/tests/js/phone_sync_test.js
+index fe9a197..70897d9 100644
+--- a/tests/js/phone_sync_test.js
++++ b/tests/js/phone_sync_test.js
+@@ -501,6 +501,45 @@ test("UI #54 conflict: a second edit after this phone's own unmerged first edit
+   });
+ });
+ 
++test("UI #54 conflict: an edit queued by an older build (no _mac) shows the both-devices prompt and is never dropped or written without a choice", function () {
++  var t = setup();
++  var qKey = "cadence.phone." + t.store.kind + ".queue";
++  function asOldBuild() { // an older build queued it: _base only, no _mac
++    var q = JSON.parse(t.storage.getItem(qKey));
++    q.forEach(function (e) { delete e._mac; });
++    t.storage.setItem(qKey, JSON.stringify(q));
++  }
++  return t.sync.pull().then(function () {
++    assert.ok(t.sync.editGoal("demo-g1", { title: "Synthetic phone first" }).ok);
++    return t.sync.flush(); // written, not yet merged by the Mac
++  }).then(function () {
++    t.store.faults.setOffline(true);
++    assert.ok(t.sync.editGoal("demo-g1", { box_minutes: 45 }).ok);
++    asOldBuild();
++    assert.ok(!("_mac" in JSON.parse(t.storage.getItem(qKey))[0]));
++    var again = P.PhoneSync({ store: t.store, storage: t.storage, clock: t.clock, device: "phone-1", newId: ids }); // the new build starts
++    t.sync = again;
++    t.store.faults.setOffline(false);
++    return t.sync.pull();
++  }).then(function () {
++    var c = t.sync.conflicts();
++    assert.strictEqual(c.length, 1, "the old check falls back to _base: the prompt shows");
++    assert.deepStrictEqual([c[0].phone.title, c[0].phone.box_minutes], ["Synthetic phone first", 45]);
++    assert.strictEqual(t.sync.queue().length, 1, "not dropped");
++    return t.sync.flush();
++  }).then(function () {
++    assert.strictEqual(t.store._peek("changes").data.changes.length, 1, "not written without a choice");
++    assert.strictEqual(t.sync.queue().length, 1, "still queued after a flush");
++    assert.strictEqual(t.sync.resolveEdit("demo-g1", "phone").ok, true);
++    assert.deepStrictEqual(t.sync.conflicts(), []);
++    return t.sync.flush();
++  }).then(function () {
++    var ch = t.store._peek("changes").data.changes;
++    assert.strictEqual(ch.length, 2, "written after the choice");
++    assert.deepStrictEqual(ch[1].set, { box_minutes: 45 });
++  });
++});
++
+ test("UI #54 conflict: Keep Mac version drops the phone's edit", function () {
+   var t = setup();
+   return t.sync.pull().then(function () {

@@ -1,0 +1,354 @@
+{
+  "head": "c95b30081c4006302fac4b4c6fa23763ae114422",
+  "baseline": "fff9d3de316fc3be9eed56e2464b6e124e3568be",
+  "intermediate": "3792788f8ec78d6e45f85a93e2c28cbd364ca7a1",
+  "method": "PhoneUiE2ETest at 390x844 device_scale_factor=2, timezone Asia/Kolkata, reduced_motion=reduce, CADENCE_PHONE_SHOT_DIR; plus X-focus-visible-today via the same phone() fixture after keyboard Tab to the Today tab",
+  "tests": "PhoneUiE2ETest 40 tests OK in 50.158s on c95b300",
+  "screens": 31,
+  "mismatches_vs_fff9d3d": [],
+  "mismatches_vs_3792788_recapture": [],
+  "all_byte_identical_to_fff9d3d": true,
+  "files": [
+    {
+      "name": "B-01-today.png",
+      "sha256": "d531817ade585ed3c2452dacf78f378af87282119382bdf0884671fa2671b662",
+      "bytes": 114687,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-02-focus.png",
+      "sha256": "381d46f68c05423620a6ae49c926a80d02369ac62a1d21c8fec5f1a2627e31b7",
+      "bytes": 113949,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-03-add-goal.png",
+      "sha256": "82cb0b43206e557d713325ab1bf2b364040f441a98237ab05af6ec842d6df480",
+      "bytes": 50379,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-04-six-goal-limit.png",
+      "sha256": "84d532026dc2c803ccbb46bfc11ebe6cce0d7eacaf2d680eebf355ff9223719f",
+      "bytes": 62172,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-05-empty-first-run.png",
+      "sha256": "34433ff72a56528105a914d802ba54c8e954e9b21161747721ddfffad2a73fb7",
+      "bytes": 82827,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-06-loading.png",
+      "sha256": "764677065706d308c2ca6b0bc826caa7dfc4c75f3c7c26473700c5887009469d",
+      "bytes": 49543,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-07-offline.png",
+      "sha256": "b3ab10689296d957cb56bc4305f5ccd457a4e831b1c736233c9470128b6a8007",
+      "bytes": 109629,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-08-error.png",
+      "sha256": "92b647977180eaef84f9541427d2658823f0c0ec9ac28ebd3b859456cb9bf4e3",
+      "bytes": 62333,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-09-day-boundary.png",
+      "sha256": "891d4e445bc8717a43b1c754eae55670f4f6f80233f97268e026ce7141810fc0",
+      "bytes": 138127,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-09a-focus-running-past-midnight.png",
+      "sha256": "38ce5d29d8fdec1bd1ada66fbbc603b2fb1425c4f105a4840a0c03539074c4eb",
+      "bytes": 117244,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-11-sync-failed.png",
+      "sha256": "fa74a57a6ab1cfe999d3fb7c8bf3d72e924a0743695e9f66b4d96da8450594fa",
+      "bytes": 108095,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-12-conflict.png",
+      "sha256": "e877a9b1edcad7253b93e6c2a3853f4612369ace9c293806804fe7a0013e011b",
+      "bytes": 133263,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-12b-conflict-kept-mac.png",
+      "sha256": "263b9265ffb4eb9e25e129cb28cabec1afe2afdd15b0f6c2344e1ffa11ade354",
+      "bytes": 114391,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-13-parked-a-before-sync.png",
+      "sha256": "a14493e24d371198b308b03f0fb29b40ee27068d5a73d443982ea821ea6157b7",
+      "bytes": 107163,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-14-parked-b-moving.png",
+      "sha256": "9a382138f2d57d59071aac297badd296a8a88ab41a884801ce5e5e43d9aa82de",
+      "bytes": 133403,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-15-parked-c-move-in-disabled.png",
+      "sha256": "53affbd36f37974efda660a5fbfaa1f3620af5029d1a5fc395f3c83039d9844e",
+      "bytes": 135320,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-16-parked-d-move-in-enabled.png",
+      "sha256": "4405eaa69f61867f2dd81298a586908ffc06166dd3d4863ec282d738d3c4ee02",
+      "bytes": 126167,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-17-parked-e-moved-in.png",
+      "sha256": "6910f0a72d0c1e25b2156f362e10c8cfa58f7e557848647f4940da9f3ce7753a",
+      "bytes": 117031,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-19-sync-queued.png",
+      "sha256": "34d7322f057c4d1f1c22b566d2ced1ce80ddf3d854173b465ea4e227770a4998",
+      "bytes": 95334,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-19b-offline-hit-row-queued.png",
+      "sha256": "59b83799286d5b40b353742084ca32bf1dd313cbc02b73eb9a83e94e8c381359",
+      "bytes": 102404,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-20-waiting-for-mac.png",
+      "sha256": "6adf136b7d88a6924b1c48fe2337419cca2a17574ad0b08c779983915ee59c67",
+      "bytes": 84651,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-20b-waiting-new-goal-row.png",
+      "sha256": "685f3e1242c57ab16e34157fb75e869bdb954050f0bf7a1f064b36912031aae0",
+      "bytes": 92451,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-21-mac-needs-update.png",
+      "sha256": "ed979feebc0ca0dd82a1461b8c165f3d559f3b5258d3ca7818d3537ecf2d08b7",
+      "bytes": 100354,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-23-phone-clock-off.png",
+      "sha256": "b5e01d112110ac25773aed688381d496738ae1ae45492d6e4e216b9c3fecb384",
+      "bytes": 88046,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "B-24-sync-held.png",
+      "sha256": "420032d2f1ab14003a3e935853b1e3e4abbad1f3725c77c86dda9da52e3e0239",
+      "bytes": 101372,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "X-focus-visible-today.png",
+      "sha256": "e42e87baccbd522030d3c928bb364c87ed814a6991ac82a69c304ca32bcc93c3",
+      "bytes": 114820,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": false
+    },
+    {
+      "name": "proto-07-six-goals.png",
+      "sha256": "fa46a22b0742b0325bf31b92d966904158ee50f24bd71360fbe26c3c584574ef",
+      "bytes": 137351,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "proto-12-giveup-confirm.png",
+      "sha256": "e8c0e61500bf7a02df36001699ab1ec85200d6dcfa71e9dd2e963a1c5fa9ff32",
+      "bytes": 121437,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "proto-13-gave-up.png",
+      "sha256": "3cf2f697bc14ac49d32329894f298c5d98db117a60340be4920534c27a77ba1e",
+      "bytes": 110561,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "proto-14-grew.png",
+      "sha256": "cfefc5c450492f66c6a88ea18c5f6ee38a156001574db67389438589a3d35164",
+      "bytes": 115142,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    },
+    {
+      "name": "proto-s01-empty.png",
+      "sha256": "925607701e8e387143e4628fce44e299f27c1ecd307915f34e9d5c0ec3aeeb4d",
+      "bytes": 88098,
+      "size": [
+        780,
+        1688
+      ],
+      "identical_to_fff9d3d": true,
+      "identical_to_3792788_recapture": true
+    }
+  ]
+}

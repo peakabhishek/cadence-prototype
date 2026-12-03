@@ -1,0 +1,83 @@
+diff --git a/tests/js/phone_sync_test.js b/tests/js/phone_sync_test.js
+index 4e146e8..fe9a197 100644
+--- a/tests/js/phone_sync_test.js
++++ b/tests/js/phone_sync_test.js
+@@ -477,6 +477,30 @@ test("UI #54 conflict: Mac and phone both edit a goal; the row shows the iPhone
+   });
+ });
+ 
++test("UI #54 conflict: a second edit after this phone's own unmerged first edit is not a conflict; a later Mac edit still is", function () {
++  var t = setup();
++  return t.sync.pull().then(function () {
++    assert.ok(t.sync.editGoal("demo-g1", { title: "Synthetic phone first" }).ok);
++    return t.sync.flush(); // written, not yet merged by the Mac
++  }).then(function () {
++    assert.ok(t.sync.editGoal("demo-g1", { box_minutes: 45 }).ok);
++    assert.deepStrictEqual(t.sync.conflicts(), [], "the phone's own first edit is not a Mac edit");
++    assert.ok(!("_mac" in t.sync.queue()[0]), "_mac never goes on the wire");
++    return t.sync.flush();
++  }).then(function () {
++    assert.strictEqual(t.store._peek("changes").data.changes.length, 2, "both edits written");
++    assert.ok(t.sync.editGoal("demo-g1", { title: "Synthetic phone third" }).ok);
++    var main = t.store._peek("main").data;
++    main.days[0].goals[0].title = "Synthetic Mac title";
++    t.store._macWritesMain(main);
++    return t.sync.pull();
++  }).then(function () {
++    var c = t.sync.conflicts();
++    assert.strictEqual(c.length, 1, "a real Mac edit after the phone read the file still conflicts");
++    assert.strictEqual(c[0].mac.title, "Synthetic Mac title");
++  });
++});
++
+ test("UI #54 conflict: Keep Mac version drops the phone's edit", function () {
+   var t = setup();
+   return t.sync.pull().then(function () {
+diff --git a/web/phone-sync.js b/web/phone-sync.js
+index 7ed92b9..3a6910d 100644
+--- a/web/phone-sync.js
++++ b/web/phone-sync.js
+@@ -237,7 +237,11 @@
+         var g = mainGoal(e.commit_day, e.goal_id);
+         if (!g) return;
+         var mac = { title: g.title, box_minutes: g.box_minutes == null ? null : g.box_minutes };
+-        if (mac.title === e._base.title && mac.box_minutes === e._base.box_minutes) return; // the Mac didn't touch it
++        // Compare with what the Mac file said when the phone edited (_mac), not with the phone's row (_base):
++        // the row already shows this phone's own earlier edits that the Mac hasn't applied yet, and those
++        // are not a Mac edit. Entries queued by an older build have no _mac and fall back to _base.
++        var seen = e._mac || e._base;
++        if (mac.title === seen.title && mac.box_minutes === seen.box_minutes) return; // the Mac didn't touch it
+         var phone = Object.assign({}, e._base, e.set);
+         if (mac.title === phone.title && mac.box_minutes === phone.box_minutes) return; // both made the same edit
+         out.push({ goal_id: e.goal_id, day: e.commit_day, change_id: e.change_id, mac: mac,
+@@ -285,14 +289,17 @@
+       /* Undo of a remove (the "Removed <goal>. Undo" line): restore_goal, which the Mac merge applies
+          unless that would take the day over 6. */
+       restoreGoal: function (goalId) { return { ok: true, entry: wire(record("restore_goal", { goal_id: goalId })) }; },
+-      /* An edit of a goal's title or time box. _base keeps the values the phone saw when it edited, so a
+-         Mac edit of the same goal before this one is merged shows as "Edited on both devices"
+-         (conflicts()). Phone-only field, never uploaded (wire()). */
++      /* An edit of a goal's title or time box. _base keeps the values the phone showed when it edited and
++         _mac the values in the Mac file it had read, so a Mac edit of the same goal before this one is
++         merged shows as "Edited on both devices" (conflicts()), while this phone's own earlier unmerged
++         edits do not. Phone-only fields, never uploaded (wire()). */
+       editGoal: function (goalId, set) {
+         var cur = dayView(today()).goals.filter(function (g) { return g.id === goalId; })[0];
+         if (!cur) return { ok: false, reason: "not_found" };
+         var base = { title: cur.title, box_minutes: cur.box_minutes == null ? null : cur.box_minutes };
+-        return { ok: true, entry: wire(record("edit_goal", { goal_id: goalId, set: clone(set), _base: base })) };
++        var mg = mainGoal(today(), goalId);
++        var macSeen = mg ? { title: mg.title, box_minutes: mg.box_minutes == null ? null : mg.box_minutes } : clone(base);
++        return { ok: true, entry: wire(record("edit_goal", { goal_id: goalId, set: clone(set), _base: base, _mac: macSeen })) };
+       },
+       /* Queued edits whose goal the Mac also changed since the phone's edit: [{goal_id, day, change_id,
+          mac: {title, box_minutes}, phone: {title, box_minutes, at}}]. These are not uploaded until
+@@ -306,7 +313,7 @@
+         cs.forEach(function (c) { ids[c.change_id] = c; });
+         var q = queue();
+         if (keep === "mac") q = q.filter(function (e) { return !ids[e.change_id]; }); // drop the phone's edit
+-        else q = q.map(function (e) { return ids[e.change_id] ? Object.assign({}, e, { _base: clone(ids[e.change_id].mac) }) : e; });
++        else q = q.map(function (e) { return ids[e.change_id] ? Object.assign({}, e, { _base: clone(ids[e.change_id].mac), _mac: clone(ids[e.change_id].mac) }) : e; });
+         setQueue(q);
+         notify();
+         return { ok: true };

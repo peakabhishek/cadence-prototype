@@ -1,0 +1,589 @@
+diff --git a/web/phone-merge.js b/web/phone-merge.js
+index e4b8db1..1f67760 100644
+--- a/web/phone-merge.js
++++ b/web/phone-merge.js
+@@ -26,6 +26,62 @@
+   var GOAL_KEYS = ["id", "title", "box_minutes", "box_period"];
+ 
+   function clone(x) { return JSON.parse(JSON.stringify(x)); }
++
++  /* #58 at hold: hold_seq, the Mac's edit counter (syncState.mac_seq) at the hold. Only a counter is stored, never a
++     goal value or anything derived from one. server/phone_merge.py. */
++  function macSeq(data) { var v = data && data.syncState && data.syncState.mac_seq; return isInt(v) && v >= 0 ? v : 0; }
++  function fieldSeqs(data) { var v = data && data.syncState && data.syncState.field_seq; return v && typeof v === "object" ? clone(v) : {}; }
++  /* server/phone_merge.py with_mac_counters: mac_seq (highest) and field_seq (highest per field) from the sources. */
++  function withMacCounters(ss) {
++    var out = Object.assign({}, ss), n = 0, fs = {};
++    Array.prototype.slice.call(arguments, 1).forEach(function (src) {
++      if (!src || typeof src !== "object") return;
++      n = Math.max(n, macSeq({ syncState: src }));
++      var f0 = fieldSeqs({ syncState: src });
++      Object.keys(f0).forEach(function (gid) {
++        Object.keys(f0[gid] || {}).forEach(function (f) {
++          var k = f0[gid][f];
++          if (isInt(k) && k > ((fs[gid] && fs[gid][f]) || 0)) (fs[gid] = fs[gid] || {})[f] = k;
++        });
++      });
++    });
++    if (n) out.mac_seq = n;
++    if (Object.keys(fs).length) out.field_seq = fs;
++    if (!epochOf(out.mac_epoch)) {
++      var i, ep;
++      for (i = 1; i < arguments.length; i++) {
++        ep = macEpochOf({ syncState: arguments[i] });
++        if (ep) { out.mac_epoch = ep; break; }
++      }
++    }
++    return out;
++  }
++  /* server/cadence_server.py record_mac_edits: every Mac save that changes a goal field (edit, remove, restore, Undo,
++     keeping the Mac's version) bumps syncState.mac_seq and records it per field in field_seq. Used by the shared
++     cases' mac_edit step. */
++  function recordMacEdits(disk, out) {
++    var ps = out && out.syncState;
++    if (!ps || typeof ps !== "object" || !disk) return out;
++    var old = {}, changed = [];
++    (disk.days || []).forEach(function (d) { (d.goals || []).forEach(function (g) { old[d.date + "\u0000" + g.id] = g; }); });
++    (out.days || []).forEach(function (d) {
++      (d.goals || []).forEach(function (g) {
++        var o = old[d.date + "\u0000" + g.id];
++        if (!o) return;
++        STAMP_FIELDS.forEach(function (f) {
++          var a = f === "removed" ? !!o[f] : (o[f] === undefined ? null : o[f]), b = f === "removed" ? !!g[f] : (g[f] === undefined ? null : g[f]);
++          if (a !== b) changed.push([g.id, f]);
++        });
++      });
++    });
++    if (!changed.length) return out;
++    var res = clone(out), p2 = res.syncState, n = macSeq(out) + 1;
++    p2.mac_seq = n;
++    var fs = p2.field_seq && typeof p2.field_seq === "object" ? p2.field_seq : {};
++    changed.forEach(function (x) { (fs[x[0]] = fs[x[0]] || {})[x[1]] = n; });
++    p2.field_seq = fs;
++    return res;
++  }
+   function parse(iso) { return typeof iso === "string" && ISO_RE.test(iso) ? Date.parse(iso) : NaN; }
+   function pad(n) { return (n < 10 ? "0" : "") + n; }
+   function istIso(ms) {
+@@ -96,12 +152,104 @@
+       if (!h || !isInt(h.seq) || h.seq <= 0 || HELD_REASONS.indexOf(h.reason) < 0 || seen[h.seq]) return;
+       var rec = { seq: h.seq, reason: h.reason };
+       if (h.reason === "superseded" && Array.isArray(h.fields) && h.fields.length &&
+-          h.fields.every(function (f) { return STAMP_FIELDS.indexOf(f) >= 0; })) rec.fields = h.fields.slice();
++          h.fields.every(function (f) { return STAMP_FIELDS.indexOf(f) >= 0; })) {
++        rec.fields = h.fields.slice();
++        if (Array.isArray(h.later) && h.later.length && h.later.every(function (f) { return h.fields.indexOf(f) >= 0; }))
++          rec.later = h.later.slice();  // #58: fields the Mac provably edited after the hold
++      }
+       out.push(rec);
+       seen[h.seq] = 1;
+     });
+     return out;
+   }
++  /* syncState.devices[<device>].snaps as {seq: {hold_seq, base_seq?}} (server/phone_merge.py held_snaps). */
++  function heldSnaps(data, device) {
++    var dev = devState(data, device), raw = dev && dev.snaps, out = {};
++    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
++    Object.keys(raw).forEach(function (k) {
++      var r = raw[k];
++      if (!/^\d+$/.test(k) || !(parseInt(k, 10) > 0) || !r || typeof r !== "object") return;
++      if (!isInt(r.hold_seq) || r.hold_seq < 0) return;  // no hold_seq: no snapshot (the no-stamp rule)
++      var rec = { hold_seq: r.hold_seq };
++      if (isInt(r.base_seq) && r.base_seq >= 0) rec.base_seq = r.base_seq;
++      if (isInt(r.since) && r.since >= 0) rec.since = r.since;
++      out[parseInt(k, 10)] = rec;
++    });
++    return out;
++  }
++  function int0(v) { return isInt(v) && v >= 0 ? v : null; }
++  /* server/phone_merge.py ingest_seq_of: mac_seq at the end of the last pass that took in that phone's changes. */
++  function ingestSeqOf(data, device) { var dev = devState(data, device); return dev ? int0(dev.ingest_seq) : null; }
++  function epochOf(v) { return typeof v === "string" && v ? v : null; }
++  function macEpochOf(data) { return data && data.syncState ? epochOf(data.syncState.mac_epoch) : null; }
++  function ingestEpochOf(data, device) { var dev = devState(data, device); return dev ? epochOf(dev.ingest_epoch) : null; }
++  function epochsMatch(stored, current) { return !!(current && stored && stored === current); }
++  function newEpoch() {
++    var hex = "0123456789abcdef", out = "", i;
++    for (i = 0; i < 32; i++) out += hex[Math.floor(Math.random() * 16)];
++    return out;
++  }
++  function parseLocal(local) {
++    if (local == null) return { nonce: null, mac_seq: null };
++    if (typeof local === "string") return { nonce: local || null, mac_seq: null };
++    if (typeof local === "object") {
++      var n = typeof local.nonce === "string" && local.nonce ? local.nonce : null;
++      var s = isInt(local.mac_seq) && local.mac_seq >= 0 ? local.mac_seq : null;
++      return { nonce: n, mac_seq: s };
++    }
++    return { nonce: null, mac_seq: null };
++  }
++  function highestFileSeq(data) {
++    var ps = data && data.syncState, high = 0;
++    if (!ps || typeof ps !== "object") return 0;
++    if (isInt(ps.mac_seq) && ps.mac_seq >= 0) high = ps.mac_seq;
++    if (ps.field_seq && typeof ps.field_seq === "object") {
++      Object.keys(ps.field_seq).forEach(function (gid) {
++        var v = ps.field_seq[gid] || {};
++        Object.keys(v).forEach(function (f) { if (isInt(v[f]) && v[f] > high) high = v[f]; });
++      });
++    }
++    Object.keys(ps.devices || {}).forEach(function (k) {
++      var n = (ps.devices[k] || {}).ingest_seq;
++      if (isInt(n) && n > high) high = n;
++    });
++    return high;
++  }
++  function highestPhoneBase(changes) {
++    var high = 0, docs = Array.isArray(changes) ? changes : (changes && typeof changes === "object" ? [changes] : []);
++    docs.forEach(function (doc) {
++      if (!doc || typeof doc !== "object") return;
++      if (isInt(doc.base_edit_seq) && doc.base_edit_seq >= 0) high = Math.max(high, doc.base_edit_seq);
++      (doc.changes || []).forEach(function (c) {
++        if (c && isInt(c.base_edit_seq) && c.base_edit_seq >= 0) high = Math.max(high, c.base_edit_seq);
++      });
++    });
++    return high;
++  }
++  function writerFloor(data) { var v = data && data.syncState ? int0(data.syncState.writer_floor) : null; return v || null; }
++  /* server/phone_merge.py prune_mac_counters: field_seq entries (and writer_floor) go once nothing is held and every
++     known device's ingest_seq has reached them. `ps` is changed in place. */
++  function pruneMacCounters(ps) {
++    var devs = ps.devices || {}, ks = Object.keys(devs);
++    if (ks.some(function (k) { return devs[k] && ((devs[k].held && devs[k].held.length) || devs[k].schema_held); })) return;
++    var seen = ks.map(function (k) { return ingestSeqOf({ syncState: ps }, k); });
++    if (!seen.length || seen.some(function (x) { return x === null; })) return;
++    var low = Math.min.apply(null, seen);
++    if (ps.field_seq && typeof ps.field_seq === "object") {
++      var kept = {};
++      Object.keys(ps.field_seq).forEach(function (gid) {
++        var v = ps.field_seq[gid] || {}, left = {};
++        Object.keys(v).forEach(function (f) { if (!(isInt(v[f]) && v[f] <= low)) left[f] = v[f]; });
++        if (Object.keys(left).length) kept[gid] = left;
++      });
++      if (Object.keys(kept).length) ps.field_seq = kept; else delete ps.field_seq;
++    }
++    if ("writer_floor" in ps && (int0(ps.writer_floor) === null || ps.writer_floor <= low)) delete ps.writer_floor;
++  }
++  function snapUpto(data, device) {
++    var dev = devState(data, device), v = dev && dev.snap_upto;
++    return isInt(v) && v >= 0 ? v : null;
++  }
+   function schemaHeldOf(data, device) {
+     var dev = devState(data, device), v = dev && dev.schema_held;
+     return isInt(v) && v > 0 ? v : null;
+@@ -110,11 +258,14 @@
+     var v = doc && doc.schemaVersion;
+     return isInt(v) && v > 0 ? v : CHANGES_SCHEMA_VERSION;
+   }
+-  function setHeld(st, sq, reason, fields) {
++  function setHeld(st, sq, reason, fields, later) {
+     if (sq == null) return;
+     st.heldEntries = st.heldEntries.filter(function (h) { return h.seq !== sq; });
+     var rec = { seq: sq, reason: reason };
+-    if (fields && fields.length) rec.fields = fields.slice();
++    if (fields && fields.length) {
++      rec.fields = fields.slice();
++      if (later && later.length) rec.later = fields.filter(function (f) { return later.indexOf(f) >= 0; });
++    }
+     st.heldEntries.push(rec);
+   }
+   function deviceStamps(data, device) {
+@@ -160,9 +311,13 @@
+     out.days = out.days || [];
+     out.sessions = out.sessions || [];
+     var parked = out.parked && typeof out.parked === "object" ? clone(out.parked) : {};
+-    var report = { applied: 0, skipped: 0, refused: 0, held: 0, invalid: 0, parked: 0, clamped: 0, too_old: 0, sync_held: 0, superseded: 0 };
++    var report = { applied: 0, skipped: 0, refused: 0, held: 0, invalid: 0, parked: 0, clamped: 0, too_old: 0, sync_held: 0, superseded: 0,
++      late_applied: 0, late_review: 0 };
++    // late_applied / late_review (#58): see server/phone_merge.py apply_changes.
++    var curLate = false;
+     function done(st, c, kind) {
+       report[kind] += 1;
++      if (kind === "applied" && curLate) report.late_applied += 1;
+       var sq = seqOf(c);
+       if (sq != null) {
+         st.fin[sq] = (st.fin[sq] === undefined ? true : st.fin[sq]) && kind !== "held";
+@@ -201,22 +356,67 @@
+     });
+     // "win" (the recorded stamp is older than the entry's), "lost" (newer or equal) or "nostamp" (none recorded:
+     // the held entry loses the field and stays held for review, #58).
+-    function lateVerdict(gid, fld, g, tc) {
++    // Snapshots at hold (#58, server/phone_merge.py) for every device in the file, so a merge write refreshes them all.
++    var allSnaps = {};
++    Object.keys(ps0).forEach(function (dv) { var sn = heldSnaps(data, dv); if (Object.keys(sn).length) allSnaps[dv] = sn; });
++    // "lost" (a newer or equal recorded stamp), else with a snapshot "win" (no Mac edit above the entry's baseline) or
++    // "later" (field_seq above base_seq, or any field_seq with no baseline), else "win" over an older stamp or "nostamp".
++    function lateVerdict(st, sq, gid, fld, g, tc) {
+       var k = gid + "\u0000" + fld, s = k in fview ? fview[k] : null;
+       if (s === null && fld === "removed" && g.removed && g.removed_at) { s = parse(g.removed_at); if (isNaN(s)) s = null; }
+-      if (s === null) return "nostamp";
+-      return s < tc ? "win" : "lost";
++      if (s !== null && s >= tc) return "lost";
++      var snap = sq != null ? st.snaps[sq] : null;
++      if (snap) {
++        var fk = fseq[gid] && fseq[gid][fld];
++        if ("since" in snap) {
++          if (isInt(fk) && fk >= snap.since) return "later";
++          return s === null ? "nostamp" : "win";
++        }
++        if (!isInt(fk)) return "win";  // the Mac never edited it (or every phone has taken the edit in)
++        var base = ("base_seq" in snap) ? snap.base_seq : null;
++        if (base != null && (!isInt(base) || base > holdNow)) base = null;  // a base_edit_seq above mac_seq is not a baseline
++        if (base == null || fk > base) return "later";  // after the phone last saw the Mac, or can't tell
++        return "win";
++      }
++      return s === null ? "nostamp" : "win";
+     }
+     // A late remove or restore that lost its field: to a newer recorded stamp it is finished as superseded;
+-    // for lack of a stamp it stays held as {seq, reason: "superseded", fields} for review (#58).
++    // for lack of a stamp, or a Mac edit since the hold, it stays held as {seq, reason: "superseded", fields[, later]} (#58).
+     function lateLoses(st, c, sq, v, done) {
+       done(st, c, "superseded");
+-      if (v === "nostamp") setHeld(st, sq, "superseded", ["removed"]);
++      if (v === "nostamp" || v === "later") setHeld(st, sq, "superseded", ["removed"], v === "later" ? ["removed"] : null);
+     }
+-    function noteStamp(st, gid, fld, ts) {
++    function noteStamp(st, g, fld, ts, dayS) {
++      var gid = g.id;
+       fview[gid + "\u0000" + fld] = ts;
+       (st.stamps[gid] = st.stamps[gid] || {})[fld] = istIso(ts);
+     }
++    var toSnap = [];  // entries newly held this pass, snapshotted after this pass's merge writes
++    var fseq = fieldSeqs(data), holdNow = macSeq(data), floor = writerFloor(data), epochNow = macEpochOf(data);
++    function entrySnap(st, c) {
++      var q = seqOf(c);
++      if (q == null || typeof c.goal_id !== "string") return null;
++      var eb = int0(c.base_edit_seq); if (eb === null) eb = st.base;
++      var ee = epochOf(c.base_edit_epoch); if (ee === null) ee = st.baseEpoch;
++      var base = null;
++      if (ee !== null || eb !== null) {
++        if (ee !== null && !epochsMatch(ee, epochNow)) base = null;
++        else if (eb !== null && eb > holdNow) base = null;
++        else {
++          var known = [];
++          if (st.ingestPrev !== null && (epochNow === null || epochsMatch(st.ingestEpoch, epochNow))) known.push(st.ingestPrev);
++          if (eb !== null) known.push(eb);
++          base = known.length ? Math.min.apply(null, known) : null;
++        }
++      } else if (epochNow === null || epochsMatch(st.ingestEpoch, epochNow)) {
++        base = st.ingestPrev;
++      } else {
++        base = null;
++      }
++      var rec = base === null ? { hold_seq: holdNow } : { hold_seq: holdNow, base_seq: base };
++      if (floor !== null && (base === null || base < floor)) rec = { hold_seq: holdNow, since: floor };
++      return rec;
++    }
+     var states = [], good = [];
+     docsOf(changes).forEach(function (doc) {
+       var device = typeof doc.device === "string" && doc.device ? doc.device : null;
+@@ -224,11 +424,27 @@
+       var sm = isInt(doc.seen_mac_seq) && doc.seen_mac_seq > prev ? doc.seen_mac_seq : null;
+       var st = { device: device, prev: prev, held: device ? syncHeldSeqs(data, device).slice() : [],
+         heldEntries: device ? heldEntries(data, device).slice() : [], schemaHeld: null, fin: {},
+-        stamps: device ? deviceStamps(data, device) : {}, lateAll: !!(device && schemaHeldOf(data, device)), late: {} };
++        stamps: device ? deviceStamps(data, device) : {}, lateAll: !!(device && schemaHeldOf(data, device)), late: {},
++        snaps: device ? (allSnaps[device] = allSnaps[device] || {}) : {}, snapUpto: device ? snapUpto(data, device) : null,
++        ingestPrev: device ? ingestSeqOf(data, device) : null, ingestEpoch: device ? ingestEpochOf(data, device) : null,
++        base: int0(doc.base_edit_seq), baseEpoch: epochOf(doc.base_edit_epoch),
++        lateSeen: {}, wasReview: {} };
++      st.heldEntries.forEach(function (h) { if (h.reason === "superseded") st.wasReview[h.seq] = 1; });
+       (st.heldEntries).forEach(function (h) { st.late[h.seq] = h.fields || null; });
+       states.push(st);
+       if (changesSchemaVersion(doc) > known) {
+         st.schemaHeld = changesSchemaVersion(doc);
++        // #58: snapshot the goals its entries name (server/phone_merge.py): only entries not seen held before.
++        if (device) {
++          var fresh = st.snapUpto !== null ? st.snapUpto : (!schemaHeldOf(data, device) ? prev : null), top = Math.max(st.snapUpto || 0, prev);
++          doc.changes.forEach(function (c) {
++            var q = c && typeof c === "object" ? seqOf(c) : null;
++            if (q == null) return;
++            if (fresh !== null && q > Math.max(fresh, prev)) toSnap.push({ st: st, c: c });
++            if (q > top) top = q;
++          });
++          st.snapUpto = top;
++        }
+         return;
+       }
+       var prevHeld = {};
+@@ -241,7 +457,7 @@
+           done(st, c, "sync_held");
+           return;
+         }
+-        if (validateChange(c)) { done(st, c, "invalid"); setHeld(st, sq, "invalid"); }
++        if (validateChange(c)) { done(st, c, "invalid"); if (!prevHeld[sq] || (floor !== null && !(sq in st.snaps))) toSnap.push({ st: st, c: c }); setHeld(st, sq, "invalid"); }
+         else good.push({ c: c, st: st });
+       });
+     });
+@@ -252,7 +468,12 @@
+         c = Object.assign({}, c, { commit_at: istIso(now) });
+         c.commit_day = c.commit_at.slice(0, 10);
+         report.clamped += 1;
+-      } else if (now - t > MAX_EDIT_AGE_MS) { done(e.st, c, "too_old"); setHeld(e.st, seqOf(c), "too_old"); return; }
++      } else if (now - t > MAX_EDIT_AGE_MS) {
++        done(e.st, c, "too_old");
++        if (!heldEntries(data, e.st.device).some(function (h) { return h.seq === seqOf(c); }) || (floor !== null && !(seqOf(c) in e.st.snaps))) toSnap.push({ st: e.st, c: c });
++        setHeld(e.st, seqOf(c), "too_old");
++        return;
++      }
+       fixed.push({ c: c, st: e.st });
+     });
+     function str(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+@@ -276,6 +497,16 @@
+       var dayS = c.commit_day, d, g;
+       var sqe = seqOf(c), tc = parse(c.commit_at);
+       var late = st.lateAll || (sqe != null && (sqe in st.late));
++      curLate = late;
++      if (late && sqe != null) {
++        st.lateSeen[sqe] = 1;
++        // snaps dropped by checkWriter: restore one before the verdict, except a file already
++        // schema-held with no snap_upto (a #55 Mac), which keeps the no-stamp rule.
++        if (!st.lateAll && floor !== null && !(sqe in st.snaps)) {
++          var filled = entrySnap(st, c);
++          if (filled) st.snaps[sqe] = filled;
++        }
++      }
+       if (c.op === "add_goal") {
+         var gid = c.goal.id;
+         if (allIds()[gid]) { done(st, c, "skipped"); return; }
+@@ -305,8 +536,8 @@
+         g = d && d.goals.filter(function (x) { return x.id === c.goal_id; })[0];
+         if (!g) done(st, c, "refused");
+         else if (g.removed) done(st, c, "skipped");
+-        else if (late && lateVerdict(g.id, "removed", g, tc) !== "win") lateLoses(st, c, sqe, lateVerdict(g.id, "removed", g, tc), done);
+-        else { g.removed = true; g.removed_at = c.commit_at; noteStamp(st, g.id, "removed", tc); done(st, c, "applied"); }
++        else if (late && lateVerdict(st, sqe, g.id, "removed", g, tc) !== "win") lateLoses(st, c, sqe, lateVerdict(st, sqe, g.id, "removed", g, tc), done);
++        else { g.removed = true; g.removed_at = c.commit_at; noteStamp(st, g, "removed", tc, dayS); done(st, c, "applied"); }
+       } else if (c.op === "restore_goal" || c.op === "edit_goal") {
+         d = out.days.filter(function (x) { return x.date === dayS; })[0];
+         g = d && d.goals.filter(function (x) { return x.id === c.goal_id; })[0];
+@@ -316,30 +547,31 @@
+         else if (c.op === "edit_goal") {
+           if (!late) {
+             Object.assign(g, clone(c.set));
+-            Object.keys(c.set).forEach(function (k) { noteStamp(st, g.id, k, tc); });
++            Object.keys(c.set).forEach(function (k) { noteStamp(st, g, k, tc, dayS); });
+             done(st, c, "applied");
+           } else {
+-            var only = st.late[sqe], won = {}, lost = [], nWon = 0, noStamp = false;  // a superseded entry is retried only for the fields it lost
++            var only = st.late[sqe], won = {}, lost = [], later = [], nWon = 0, noStamp = false;  // a superseded entry is retried only for the fields it lost
+             STAMP_ORDER.forEach(function (k) {
+               if (!(k in c.set) || (only && only.indexOf(k) < 0) || g[k] === c.set[k]) return;
+-              var v = lateVerdict(g.id, k, g, tc);
+-              if (v === "win") { won[k] = c.set[k]; nWon += 1; } else { lost.push(k); if (v === "nostamp") noStamp = true; }
++              var v = lateVerdict(st, sqe, g.id, k, g, tc);
++              if (v === "win") { won[k] = c.set[k]; nWon += 1; }
++              else { lost.push(k); if (v === "nostamp" || v === "later") noStamp = true; if (v === "later") later.push(k); }
+             });
+             Object.assign(g, won);
+-            Object.keys(won).forEach(function (k) { noteStamp(st, g.id, k, tc); });
++            Object.keys(won).forEach(function (k) { noteStamp(st, g, k, tc, dayS); });
+             if (!lost.length) done(st, c, "applied");
+             else if (nWon || only || noStamp) {
+               // part of it lost (to newer stamps, or for lack of any stamp): it stays held as superseded, with the fields it lost
+               done(st, c, nWon ? "applied" : "superseded");
+               if (nWon) report.superseded += 1;
+-              setHeld(st, sqe, "superseded", lost);
++              setHeld(st, sqe, "superseded", lost, later);
+             } else done(st, c, "superseded"); // every field lost to newer recorded stamps: finished
+           }
+         }
+         else if (!g.removed) done(st, c, "skipped");
+-        else if (late && lateVerdict(g.id, "removed", g, tc) !== "win") lateLoses(st, c, sqe, lateVerdict(g.id, "removed", g, tc), done);
++        else if (late && lateVerdict(st, sqe, g.id, "removed", g, tc) !== "win") lateLoses(st, c, sqe, lateVerdict(st, sqe, g.id, "removed", g, tc), done);
+         else if (inDay && live(d.goals).length >= MAX_GOALS) done(st, c, "refused");
+-        else { delete g.removed; delete g.removed_at; noteStamp(st, g.id, "removed", tc); done(st, c, "applied"); }
++        else { delete g.removed; delete g.removed_at; noteStamp(st, g, "removed", tc, dayS); done(st, c, "applied"); }
+       } else if (c.op === "move_in") {
+         var plist = parked[dayS] || [];
+         g = plist.filter(function (x) { return x.id === c.goal_id; })[0];
+@@ -361,6 +593,14 @@
+         done(st, c, "applied");
+       }
+     });
++    curLate = false;
++    // #58: snapshot what each newly held entry targets, as the file stands after this pass's merge writes.
++    toSnap.forEach(function (e) {
++      var q = seqOf(e.c);
++      if (q == null || q in e.st.snaps) return;
++      var rec = entrySnap(e.st, e.c);
++      if (rec) e.st.snaps[q] = rec;
++    });
+     var kept = {};
+     Object.keys(parked).forEach(function (k) { if (parked[k].length) kept[k] = parked[k]; });
+     if (Object.keys(kept).length || "parked" in out) out.parked = kept;
+@@ -369,6 +609,12 @@
+       var last = st.prev;
+       while (st.fin[last + 1] === true) last += 1;
+       var heldList = st.heldEntries.slice().sort(function (a, b) { return a.seq - b.seq; });
++      heldList.forEach(function (h) { if (h.reason === "superseded" && st.lateSeen[h.seq] && !st.wasReview[h.seq]) report.late_review += 1; });
++      // snapshots live only as long as their entry is held (or the whole file is)
++      var keepSeq = {};
++      heldList.forEach(function (h) { keepSeq[h.seq] = 1; });
++      Object.keys(st.snaps).forEach(function (q) { if (!st.schemaHeld && !keepSeq[q]) delete st.snaps[q]; });
++      var snapKeys = Object.keys(st.snaps).map(Number).sort(function (a, b) { return a - b; });
+       if (last !== st.prev || st.held.length || heldList.length || st.schemaHeld || out.syncState) {
+         var devs = clone((out.syncState && out.syncState.devices) || {});
+         var rec = { last_applied_seq: last };
+@@ -376,20 +622,94 @@
+         if (heldList.length) rec.held = heldList;
+         if (st.schemaHeld) rec.schema_held = st.schemaHeld;
+         if (Object.keys(st.stamps).length) rec.stamps = st.stamps;
++        if (snapKeys.length) { rec.snaps = {}; snapKeys.forEach(function (q) { rec.snaps[String(q)] = st.snaps[q]; }); }
++        if (st.schemaHeld && st.snapUpto !== null) rec.snap_upto = st.snapUpto;
++        if (!st.schemaHeld) {
++          rec.ingest_seq = holdNow;  // #58: this pass took in this phone's changes
++          if (epochNow) rec.ingest_epoch = epochNow;
++        } else if (st.ingestPrev !== null) {
++          rec.ingest_seq = st.ingestPrev;
++          if (st.ingestEpoch) rec.ingest_epoch = st.ingestEpoch;
++        }
+         devs[st.device] = rec;
+-        out.syncState = { devices: devs };
++        out.syncState = withMacCounters(Object.assign({}, out.syncState, { devices: devs }), data.syncState);
+       }
+     });
++    // Devices with no changes document this pass keep their snapshots, refreshed by this pass's merge writes.
++    if (out.syncState && out.syncState.devices) {
++      var doneDev = {};
++      states.forEach(function (st) { if (st.device) doneDev[st.device] = 1; });
++      Object.keys(out.syncState.devices).forEach(function (dv) {
++        var sn = allSnaps[dv];
++        if (doneDev[dv] || !sn || !Object.keys(sn).length) return;
++        var r = {};
++        Object.keys(sn).map(Number).sort(function (a, b) { return a - b; }).forEach(function (q) { r[String(q)] = sn[q]; });
++        out.syncState.devices[dv].snaps = r;
++      });
++    }
+     // Stamps are only needed while something is held (a late apply compares against them).
+     if (out.syncState && out.syncState.devices) {
+       var dvs = out.syncState.devices;
+       if (!Object.keys(dvs).some(function (k) { return (dvs[k].held && dvs[k].held.length) || dvs[k].schema_held; })) {
+         Object.keys(dvs).forEach(function (k) { delete dvs[k].stamps; });
+       }
++      pruneMacCounters(out.syncState);  // #58: field_seq stays until nothing is held and every phone has taken it in
++    }
++    // #58 (Steve): the counts of this upgrade pass are kept in syncState.late_counts, so they survive a reload and stay
++    // fixed until acked; a later pass that applies or queues more adds to them (server/phone_merge.py apply_changes).
++    if ((report.late_applied || report.late_review) && out.syncState) {
++      var oldLc = out.syncState.late_counts || {};
++      out.syncState.late_counts = { applied: (oldLc.applied || 0) + report.late_applied, review: (oldLc.review || 0) + report.late_review };
+     }
+     return { data: out, report: report };
+   }
+ 
++  /* syncState.late_counts as {applied, review}, or null when there is nothing to show. */
++  function lateCounts(data) {
++    var lc = data && data.syncState && data.syncState.late_counts;
++    if (lc && typeof lc === "object" && Object.keys(lc).length === 2 && isInt(lc.applied) && isInt(lc.review) &&
++        lc.applied >= 0 && lc.review >= 0 && (lc.applied || lc.review)) return { applied: lc.applied, review: lc.review };
++    return null;
++  }
++  /* The Review or Got it tap: a new object without syncState.late_counts. */
++  function ackLateCounts(data) {
++    if (!data || !data.syncState || !("late_counts" in data.syncState)) return data;
++    var out = clone(data);
++    delete out.syncState.late_counts;
++    return out;
++  }
++  /* server/cadence_server.py check_writer: a file whose save_nonce is not the one this build last wrote (the local
++     file is missing, or another writer saved since) loses every snapshot, so held entries take the no-stamp rule, and
++     sets writer_floor = mac_seq + 1. */
++  function checkWriter(data, local, phoneHigh) {
++    var rec = parseLocal(local), ps = data && data.syncState;
++    if (!ps || !ps.devices) return data;
++    var trusted = rec.nonce != null && ps.save_nonce === rec.nonce;
++    if (trusted) return data;  // mac_seq may still be missing (no Mac edit yet); stampSave mints the epoch
++    var out = clone(data);
++    Object.keys(out.syncState.devices).forEach(function (k) { delete out.syncState.devices[k].snaps; delete out.syncState.devices[k].snap_upto; });
++    var high = Math.max(highestFileSeq(data), rec.mac_seq || 0, isInt(phoneHigh) && phoneHigh > 0 ? phoneHigh : 0);
++    out.syncState.mac_seq = high + 1;
++    out.syncState.writer_floor = out.syncState.mac_seq;
++    out.syncState.mac_epoch = newEpoch();
++    return out;
++  }
++  /* server/cadence_server.py stamp_save: syncState.save_nonce = nonce, and mac_epoch on the first #58 save if missing. */
++  function stampSave(data, nonce) {
++    if (!data || !data.syncState) return data;
++    var out = clone(data);
++    out.syncState.save_nonce = nonce;
++    if (!epochOf(out.syncState.mac_epoch)) {
++      out.syncState.mac_epoch = newEpoch();
++      // first mint on a trusted file: existing ingest_seq belongs to this epoch
++      Object.keys(out.syncState.devices || {}).forEach(function (k) {
++        var r = out.syncState.devices[k];
++        if (r && "ingest_seq" in r && !epochOf(r.ingest_epoch)) r.ingest_epoch = out.syncState.mac_epoch;
++      });
++    }
++    return out;
++  }
++
+   function isV4(data) { return !!data && data.version === PHONE_FILE_VERSION; }
+   function hasBoxMarker(data) { return ((data && data.migrations) || []).some(function (m) { return m && m.id === BOX_MARKER; }); }
+   /* server/cadence_server.py file_form: version 4 and the daily-boxes marker kept (added when missing). */
+@@ -446,13 +766,19 @@
+       Object.keys(sd).forEach(function (k) {
+         if (sd[k].last_applied_seq > ((devs[k] && devs[k].last_applied_seq) || -1)) devs[k] = clone(sd[k]);
+       });
+-      out.syncState = { devices: devs };
++      var base = { devices: devs }, lc = lateCounts(data) || lateCounts(src);
++      if (lc) base.late_counts = lc;  // counts shown once ride along; save_nonce deliberately does not
++      if (!base.mac_epoch) base.mac_epoch = macEpochOf(data) || macEpochOf(src);
++      out.syncState = withMacCounters(base, data.syncState, src.syncState);
+     }
+     return withV4(out, nowIso);
+   }
+ 
+   return { MAX_GOALS: MAX_GOALS, PHONE_FILE_VERSION: PHONE_FILE_VERSION, BOX_MARKER: BOX_MARKER, isV4: isV4, withV4: withV4,
+            prune: prune, rollback: rollback, upgrade: upgrade, syncHeldSeqs: syncHeldSeqs, mergeDayGoals: mergeDayGoals, apply: apply, validateChange: validateChange,
+-           lastAppliedSeq: lastAppliedSeq, heldEntries: heldEntries, schemaHeldOf: schemaHeldOf,
++           lastAppliedSeq: lastAppliedSeq, heldEntries: heldEntries, heldSnaps: heldSnaps, schemaHeldOf: schemaHeldOf,
++           recordMacEdits: recordMacEdits, macSeq: macSeq, lateCounts: lateCounts, ackLateCounts: ackLateCounts,
++           checkWriter: checkWriter, stampSave: stampSave, highestPhoneBase: highestPhoneBase,
++           macEpochOf: macEpochOf,
+            CHANGES_SCHEMA_VERSION: CHANGES_SCHEMA_VERSION, istDay: istDay };
+ });
+diff --git a/web/phone-sync.js b/web/phone-sync.js
+index bb0a4dd..7ed92b9 100644
+--- a/web/phone-sync.js
++++ b/web/phone-sync.js
+@@ -72,6 +72,17 @@
+     return out;
+   }
+ 
++  /* #58: syncState.mac_seq of the last merged main file the phone read, or null (no merge yet, or a #55 Mac). */
++  function macSeqOf(main) {
++    var v = main && main.syncState && main.syncState.mac_seq;
++    return typeof v === "number" && Math.floor(v) === v && v >= 0 ? v : null;
++  }
++  /* #58: syncState.mac_epoch of the last merged main file the phone read, or null. */
++  function macEpochOf(main) {
++    var v = main && main.syncState && main.syncState.mac_epoch;
++    return typeof v === "string" && v ? v : null;
++  }
++
+   function lastApplied(main, device) {
+     var ps = main && main.syncState, d = ps && ps.devices && ps.devices[device];
+     return d && typeof d.last_applied_seq === "number" ? d.last_applied_seq : 0;
+@@ -132,6 +143,10 @@
+       save(storage, ns + "seq", seq);
+       var entry = Object.assign({ change_id: newId("c"), seq: seq, op: op, commit_at: st.commit_at, commit_day: st.commit_day },
+         fields, { _device_ms: t, _uptime: clock.uptime(), _boot: clock.bootId() });
++      var ms = macSeqOf(main);
++      if (ms !== null) entry.base_edit_seq = ms;  // #58: the Mac edit counter the phone had read when this edit was made
++      var ep = macEpochOf(main);
++      if (ep) entry.base_edit_epoch = ep;
+       var q = queue();
+       q.push(entry);
+       setQueue(q); // written at once: survives the app being killed
+@@ -364,6 +379,10 @@
+             if (!q.length && !changed && (doc.seen_mac_seq || 0) >= last) return { ok: true, written: 0, pruned: 0 };
+             doc = Object.assign({}, doc, { version: 1, schemaVersion: 1, device: dev, changes: kept });
+             if (last) doc.seen_mac_seq = Math.max(last, doc.seen_mac_seq || 0); // what the phone saw (R3f)
++            var ms = macSeqOf(main);
++            if (ms !== null) doc.base_edit_seq = ms; // #58: the Mac edit counter the phone last read
++            var ep = macEpochOf(main);
++            if (ep) doc.base_edit_epoch = ep;
+             q = q.filter(function (e) { return !(e.seq <= last) || held.indexOf(e.seq) >= 0; });
+             var have = {};
+             doc.changes.forEach(function (c) { have[c.change_id] = 1; });
