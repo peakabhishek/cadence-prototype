@@ -1,0 +1,45 @@
+diff --git a/tests/test_browser_smoke.py b/tests/test_browser_smoke.py
+index 5cc4493..e147458 100644
+--- a/tests/test_browser_smoke.py
++++ b/tests/test_browser_smoke.py
+@@ -5564,6 +5564,22 @@ class ReviewSheetSmokeTest(BrowserSmokeTest):
+                 return
+             pg.wait_for_timeout(20)
+ 
++    @staticmethod
++    def post_path(post):
++        return post[1].split("/api/", 1)[1].split("?", 1)[0]
++
++    def split_posts(self):
++        """(the choices' writes: POST /api/held/resolve, every other POST /api/held* such as /ack)."""
++        resolves = [p for p in self.posts if self.post_path(p) == "held/resolve"]
++        return resolves, [p for p in self.posts if self.post_path(p) != "held/resolve"]
++
++    def wait_resolves(self, pg, n):
++        """Like wait_posts, but counts only the saves of a choice (POST /api/held/resolve), not /api/held/ack."""
++        for _ in range(250):
++            if len(self.split_posts()[0]) >= n:
++                return
++            pg.wait_for_timeout(20)
++
+     def set_hidden(self, pg, hidden):
+         pg.evaluate("""(h) => {
+           Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+@@ -5695,8 +5711,15 @@ class ReviewSheetSmokeTest(BrowserSmokeTest):
+         self.assertEqual(by_day(after)[a]["goals"][0]["title"], self.fx.FOCUS)
+         self.assertEqual(by_day(after)[b]["goals"][0]["box_minutes"], 60)
+         self.assertEqual(after["sessions"], before["sessions"])
+-        self.wait_posts(pg, 2)
+-        self.assertEqual(len(self.posts), 2, "one write per choice")
++        # Count the writes the two choices caused: POST /api/held/resolve. The sheet's own POST /api/held/ack
++        # (opening Review ends the once-only note; it changes nothing on disk when the file has no late_counts)
++        # is not a choice, so it is counted apart and may be there once or not at all. wait_posts(2) counted the
++        # ack too, so it could return after ack + one resolve and the assertion then raced the second resolve.
++        self.wait_resolves(pg, 2)
++        pg.evaluate("0")  # Playwright hands request events to Python on its next call: take any still queued
++        resolves, others = self.split_posts()
++        self.assertEqual(len(resolves), 2, "one write per choice; POSTs seen: %s" % [self.post_path(p) for p in self.posts])
++        self.assertIn([self.post_path(p) for p in others], ([], ["held/ack"]), "no write besides the two choices")
+         self.assertEqual(self.errors, [])
+ 
+     def test_after_keep_or_use_from_the_keyboard_focus_moves_to_the_next_row(self):

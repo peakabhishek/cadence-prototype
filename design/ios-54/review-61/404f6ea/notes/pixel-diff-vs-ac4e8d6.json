@@ -1,0 +1,107 @@
+{
+ "size": "2880x1800 each",
+ "differing_pixels": {
+  "01-today-note-review.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "02-sheet-one-entry.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "03-sheet-many-scrolling.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "03b-sheet-many-scrolled-end.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "04-undo-keep-mac.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "05-undo-use-phone.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "06-last-resolved-note-gone.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "07-loading.png": {
+   "vs_pushed_ac4e8d6_screens": 388,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "07b-load-error-try-again.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "08-error-still-held.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "09-day-boundary-midnight-ist.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "10-closed-without-action.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "11-today-applied-note-once.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "12-sheet-empty.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "13-keep-for-all-helper.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "13-undo-keep-for-all.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "13b-keep-for-all-leaves-the-add-and-session-held.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "14-sheet-mixed-session-and-edit.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "15-remove-restore-no-extra-edits.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "15-sheet-remove-restore.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "15b-restore-parked-toast.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "16-today-applied-only.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "bulk-error-nothing-else-changed.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "focus-after-keep.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  },
+  "helper-hidden-edits-only.png": {
+   "vs_pushed_ac4e8d6_screens": 0,
+   "vs_fresh_ac4e8d6_rerun": 0
+  }
+ },
+ "total_vs_pushed": 388,
+ "total_vs_fresh_rerun": 0
+}
