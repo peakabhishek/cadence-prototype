@@ -1,0 +1,1427 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 25d1f39..a2e2a39 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -9,6 +9,10 @@ All notable changes to Cadence. Versions are git tags on `main` (`vX.Y.Z`), cut
+ 
+ - **Snapshot at hold for late applies (#58, data only, draft):** the Mac keeps an edit counter (`syncState.mac_seq`, per-field `field_seq` on every Mac edit) and a random opaque counter epoch (`syncState.mac_epoch`, 32 hex, no values in it, minted on the first #58 save, whenever `mac_seq` is missing, and on every save-nonce trip). Per phone, `ingest_seq` is the counter when it last took in that phone's changes, stored with `ingest_epoch`. The phone writes `base_edit_seq` and `base_edit_epoch` (the counter and epoch it last read). A held phone edit is compared with the lower of the two, but only when the epoch matches the current `mac_epoch`: a Mac edit after it goes to Review, even if it came before the hold, and when the Mac can't tell (missing or different epoch, a `base_edit_seq` above `mac_seq`, or no baseline) it goes to Review. An old phone that sent neither field still uses `ingest_seq`, but only if that `ingest_seq` was recorded in the current epoch. If `mac_seq` is missing (a #55 rewrite) or the save-nonce check trips, the counter restarts above the highest of the last-known `mac_seq` in the local record, every phone `base_edit_seq`, and any `field_seq` or `ingest_seq` still in the file; held entries get a snapshot with `since` at that floor, so only a post-restart Mac edit is marked later. No clock or time zone decides, and no field values or hashes are stored. Every save by this build writes a random `save_nonce` into the file and into a local state file (`{nonce, mac_seq}`); if they differ on load (older build after a rollback or downgrade, another Mac), snapshots are dropped, a new epoch is minted, and the counter restarts as above. The applied and to-review counts are stored (`syncState.late_counts`, counts only) until acknowledged. No UI in this change.
+ 
++### Process
++- **Removed the one-time 1.2.0 local-GO merge override:** `scripts/merge_pr.sh` no longer accepts `--local-go` / `--go-sha` or `CADENCE_RELEASE_OVERRIDE`. All merges to main again require a successful CI `gate` check on the exact head SHA. `scripts/local_ci.sh` and `ci/Dockerfile.local-ci` stay for local runs; they cannot replace CI for merging.
++- **Local CI fallback and Actions-minutes check (#52):** `ci/Dockerfile.local-ci` now takes `PYTHON_VERSION` (default 3.12) and `INSTALL_PLAYWRIGHT`. A Python 3.9 build runs the linux unit tests, `scripts/smoke.sh` and `python3 -m compileall` (browser suite optional via `--browser`). `scripts/local_ci.sh --python 3.12|3.9` selects the suite. `scripts/actions_minutes.py` reads the account's Actions usage for the billing period and flags remaining included minutes under 20%. If the billing API cannot be read, a recorded manual check (`--manual-check` and `--checked-by`, or the matching env vars) is required to pass; unknown without that record is a fail, and a recorded percent under 20% also fails. When the API is readable, its value wins. The check stays manual; the token is not given the `user` scope. Neither image replaces the CI `gate` for merging; a merge without CI still needs an explicit decision. Both are on the release checklist in the runbook.
++
+ ### Security
+ - **No blind cross-site writes, no DNS rebinding (PR #61 review, Tony):** before any work, every request must carry `Host: 127.0.0.1:<port>` or `localhost:<port>` for the port the server listens on (403 `forbidden_origin`; reads too, so a rebinding page can't read the goals or start the `GET /api/data` load). Every write (`POST /api/config`, `/api/held/resolve`, `/api/held/ack`; `PUT /api/data`, `/api/pending/<id>`; `DELETE /api/pending/<id>`) with an `Origin` must come from `http://127.0.0.1:<port>` or `http://localhost:<port>` (403 `forbidden_origin`), and with a body must say `Content-Type: application/json`, any charset (415 `json_required`). A bodiless DELETE needs no Content-Type. The staging copy keeps its tunnel Host (its token gate covers it) but refuses form bodies too. `cadence-held-kept.log` now keeps only its newest 1,000 lines.
+ 
+diff --git a/README.md b/README.md
+index 9f02372..3384220 100644
+--- a/README.md
++++ b/README.md
+@@ -94,7 +94,7 @@ Then it stops the server it started. It refuses to run if that port is already i
+ 
+ `tests/test_migration_dev39.py` checks the DEV-39 migration and its rollback: schema version 3 (a version 2 or 1 page saving over it gets 409 and the file stays byte-identical), the backup taken first, today and later switched to daily boxes with past days unchanged, the `dev39-daily-boxes` marker (a second run, or any file with the marker, is a no-op), a migration interrupted after the backup (original intact, no marker, the re-run succeeds once), empty and malformed files left alone, `day_tz` (written once by the migration; today, freezing and rollover follow it under any process `TZ`, with the browser and server clocks disagreeing; missing or invalid reads as IST; a save never changes it and past days stay byte-identical), and `scripts/rollback_dev39.py` (sessions recorded after the migration kept, valid version 2, safe to run twice, and `--to v1` loads in v1.0.2's own server, vendored as `tests/fixtures/cadence_server_v1_0_2.py`).
+ 
+-`tests/test_browser_smoke.py` drives the real page in headless Chromium (S3 → save → S1 → Try again, S2 → choose a folder, a focus session, morning goals, Iris's review fixes, daily goals (a new day, carry-over and Undo, the Week view by day, midnight rollover; screenshots in `docs/screens/dev-31/`), daily time boxes (DEV-39: carry-over with a box, the day rows and hero, first run, a box reached in a hidden tab, reload mid-session, midnight in a hidden tab and under UTC; screenshots at 1280×800 in `docs/screens/dev-39/`), and the Week tab: L8, L8e, the >300 ms skeleton, and saved-only totals after a failed save, DEV-30 restore after a reload, crash or close, and #34: keys typed on Today before the data file loads are kept, with no first-run flash for a returning user; screenshots in `docs/screens/issue-34/`; and #40: up to 6 goals a day, a refused 7th, the Week "+N more" line; screenshots with 1, 3, 6 and 10 goals at 1280×800 and 390px in `docs/screens/issue-40/`; and #43: Quinn's release edge cases (sleep across midnight with 6 goals, an offline add of goal 4 then reconnect, a tab hidden for 3 hours, a server restart mid-session) and a stale second tab refused over the cap, which keeps the typed goal and shows the 6-goal note, never "Try again"; screenshots at 1280×800 and 390px in `docs/screens/issue-43/`; and #38/#39: a goal title typed at 23:59 IST stays in the field across midnight, focused or not; a click-away or Enter saves it on the day it is at that moment (23:59: that day; 00:00 or later: the new day, yesterday unchanged), even before the 30s tick and even while a focus session runs (the session keeps its start day); a midday click-away then reload keeps the goal; a blank or spaces-only field adds no goal; a typed goal survives the laptop sleeping across midnight and Enter after the wake saves it on the new day (hidden tab, first run, a reload at 00:01; screenshots at 1280×800 and 390px in `docs/screens/issue-38/`). It needs Playwright and a Chromium already on the machine (`CADENCE_CHROME=/path/to/chrome` to point at one) and skips otherwise, so a machine without them can still run the unit tests. The linux and macos-system-python CI jobs also skip it (they have a 5-minute limit). A separate Linux CI job, `browser`, installs Playwright Chromium (cached by Playwright version), has a 30-minute timeout, sets `TZ=Asia/Kolkata` (the copy and dates are in IST; CI runners default to UTC), and runs the full suite (112 tests, including the eight DEV-40 staging browser tests, the #40 more-goals tests, the eight #43 release edge-case tests and the #38 midnight goal-field tests; the other 417 tests run outside it). That job fails if any test is skipped, or if its summary lacks `Ran N tests` and `OK`. A `gate` job then fails unless linux and browser succeeded and the browser job ran with 0 skipped. On a push to `main` or a release PR, macos-system-python must also succeed; on an ordinary PR a skipped macOS job is fine. A red browser or gate run on `main` opens (or comments on) a `main-red` issue. A new run for the same pull request cancels one in progress. An in-progress run on `main` is not cancelled; if several pushes land while one run is still going, GitHub keeps only one pending run for `main`, so a middle commit can be skipped. That is rare because every merge goes through `scripts/merge_pr.sh`. Run it locally after a UI change: `TZ=Asia/Kolkata python3 -m unittest tests.test_browser_smoke -v`, or `sh scripts/run_browser_tests.sh` (which also fails on skips). To run the whole CI suite (linux unit tests, `tests.test_ci_gate`, `scripts/smoke.sh` and the full browser suite) on one commit without GitHub Actions, use `sh scripts/local_ci.sh <sha>` or its Docker image (`ci/Dockerfile.local-ci`; see the runbook).
++`tests/test_browser_smoke.py` drives the real page in headless Chromium (S3 → save → S1 → Try again, S2 → choose a folder, a focus session, morning goals, Iris's review fixes, daily goals (a new day, carry-over and Undo, the Week view by day, midnight rollover; screenshots in `docs/screens/dev-31/`), daily time boxes (DEV-39: carry-over with a box, the day rows and hero, first run, a box reached in a hidden tab, reload mid-session, midnight in a hidden tab and under UTC; screenshots at 1280×800 in `docs/screens/dev-39/`), and the Week tab: L8, L8e, the >300 ms skeleton, and saved-only totals after a failed save, DEV-30 restore after a reload, crash or close, and #34: keys typed on Today before the data file loads are kept, with no first-run flash for a returning user; screenshots in `docs/screens/issue-34/`; and #40: up to 6 goals a day, a refused 7th, the Week "+N more" line; screenshots with 1, 3, 6 and 10 goals at 1280×800 and 390px in `docs/screens/issue-40/`; and #43: Quinn's release edge cases (sleep across midnight with 6 goals, an offline add of goal 4 then reconnect, a tab hidden for 3 hours, a server restart mid-session) and a stale second tab refused over the cap, which keeps the typed goal and shows the 6-goal note, never "Try again"; screenshots at 1280×800 and 390px in `docs/screens/issue-43/`; and #38/#39: a goal title typed at 23:59 IST stays in the field across midnight, focused or not; a click-away or Enter saves it on the day it is at that moment (23:59: that day; 00:00 or later: the new day, yesterday unchanged), even before the 30s tick and even while a focus session runs (the session keeps its start day); a midday click-away then reload keeps the goal; a blank or spaces-only field adds no goal; a typed goal survives the laptop sleeping across midnight and Enter after the wake saves it on the new day (hidden tab, first run, a reload at 00:01; screenshots at 1280×800 and 390px in `docs/screens/issue-38/`). It needs Playwright and a Chromium already on the machine (`CADENCE_CHROME=/path/to/chrome` to point at one) and skips otherwise, so a machine without them can still run the unit tests. The linux and macos-system-python CI jobs also skip it (they have a 5-minute limit). A separate Linux CI job, `browser`, installs Playwright Chromium (cached by Playwright version), has a 30-minute timeout, sets `TZ=Asia/Kolkata` (the copy and dates are in IST; CI runners default to UTC), and runs the full suite (112 tests, including the eight DEV-40 staging browser tests, the #40 more-goals tests, the eight #43 release edge-case tests and the #38 midnight goal-field tests; the other 417 tests run outside it). That job fails if any test is skipped, or if its summary lacks `Ran N tests` and `OK`. A `gate` job then fails unless linux and browser succeeded and the browser job ran with 0 skipped. On a push to `main` or a release PR, macos-system-python must also succeed; on an ordinary PR a skipped macOS job is fine. A red browser or gate run on `main` opens (or comments on) a `main-red` issue. A new run for the same pull request cancels one in progress. An in-progress run on `main` is not cancelled; if several pushes land while one run is still going, GitHub keeps only one pending run for `main`, so a middle commit can be skipped. That is rare because every merge goes through `scripts/merge_pr.sh`. Run it locally after a UI change: `TZ=Asia/Kolkata python3 -m unittest tests.test_browser_smoke -v`, or `sh scripts/run_browser_tests.sh` (which also fails on skips). To run the whole CI suite (linux unit tests, `tests.test_ci_gate`, `scripts/smoke.sh` and the full browser suite) on one commit for local checking, use `sh scripts/local_ci.sh <sha>` or its Docker image (`ci/Dockerfile.local-ci`; see *Local CI* in the runbook). `--python 3.9` (or the same Dockerfile with `--build-arg PYTHON_VERSION=3.9`) is the fallback for Abhishek's Mac: unit tests, smoke and `compileall`; the browser suite is optional. That does not replace the CI `gate` for merging; a merge without CI still needs an explicit decision. `python3 scripts/actions_minutes.py` is the release-prep check for remaining Actions minutes. If the billing API cannot be read, record a manual dashboard reading with `--manual-check <percent-remaining> --checked-by <name>` (or the matching env vars); unknown without that record is a fail. When the API is readable, its value wins. This check stays manual: do not add the `user` scope to the token.
+ 
+ 
+ ## Staging test copy (DEV-40)
+diff --git a/ci/Dockerfile.local-ci b/ci/Dockerfile.local-ci
+index cf5fec8..1998409 100644
+--- a/ci/Dockerfile.local-ci
++++ b/ci/Dockerfile.local-ci
+@@ -1,23 +1,35 @@
+-# Local stand-in for the CI linux and browser jobs (release 1.2.0, 26 Nov 2026: Actions minutes ran out).
++# Local stand-in for the CI linux and browser jobs. For local checking and the
++# release-prep fallback when Actions minutes have run out; it does not replace
++# CI for merge gating.
++#   # Python 3.12 (default): linux unit tests, smoke, tests.test_ci_gate, full browser suite
+ #   docker build -f ci/Dockerfile.local-ci -t cadence-local-ci .
+ #   docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci <sha>
+-# Python 3.12 as in ci.yml (actions/setup-python "3.12"), Node 20 as on ubuntu-latest. ci.yml installs the newest Playwright;
+-# this pins the version that was newest on 26 Nov 2026 so QA's run is repeatable.
+-# GitHub's ubuntu-latest runner ships Node 20; the unit tests run tests/js/*.js with `node`.
++#   # Python 3.9 (Abhishek's Mac / macos-system-python): unit tests, smoke, compileall
++#   docker build -f ci/Dockerfile.local-ci --build-arg PYTHON_VERSION=3.9 --build-arg INSTALL_PLAYWRIGHT=0 -t cadence-local-ci-py39 .
++#   docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci-py39 <sha>
++#   # Optional browser suite on 3.9: build with INSTALL_PLAYWRIGHT=1 and pass --browser
++# Default Python 3.12 as in ci.yml; Node 20 as on ubuntu-latest. ci.yml installs the newest
++# Playwright; this pins the version that was newest on 26 Nov 2026 so QA's run is repeatable.
++ARG PYTHON_VERSION=3.12
+ FROM node:20-bookworm-slim AS node
+-FROM python:3.12-bookworm
++FROM python:${PYTHON_VERSION}-bookworm
+ COPY --from=node /usr/local/bin/node /usr/local/bin/node
++ARG PYTHON_VERSION=3.12
++ARG INSTALL_PLAYWRIGHT=1
+ ARG PLAYWRIGHT_VERSION=1.65.2
+ ENV PYTHONDONTWRITEBYTECODE=1 \
+     PIP_DISABLE_PIP_VERSION_CHECK=1 \
+     CADENCE_LOCAL_CI_LOGS=/logs \
+     CADENCE_LOCAL_CI_REPO=/src \
+     CADENCE_LOCAL_CI_DOCKER=1 \
++    CADENCE_LOCAL_CI_PYTHON=${PYTHON_VERSION} \
+     PYTHON=python
+ RUN apt-get update && apt-get install -y --no-install-recommends git tzdata ca-certificates \
+     && rm -rf /var/lib/apt/lists/* \
+-    && python -m pip install --no-cache-dir "playwright==${PLAYWRIGHT_VERSION}" \
+-    && python -m playwright install --with-deps chromium \
+-    && git config --system --add safe.directory '*'
++    && git config --system --add safe.directory '*' \
++    && if [ "$INSTALL_PLAYWRIGHT" = "1" ]; then \
++         python -m pip install --no-cache-dir "playwright==${PLAYWRIGHT_VERSION}" \
++         && python -m playwright install --with-deps chromium; \
++       fi
+ WORKDIR /work
+ ENTRYPOINT ["sh", "/src/scripts/local_ci.sh"]
+diff --git a/docs/runbook.md b/docs/runbook.md
+index 91a7409..073e11e 100644
+--- a/docs/runbook.md
++++ b/docs/runbook.md
+@@ -19,7 +19,8 @@ Local copy of unsaved sessions (DEV-30): `~/.cadence/pending-sessions.json` (or
+ 
+ Releases are annotated git tags on `main`, cut after Steve's product acceptance and Jeff's release check. Nobody else tags.
+ 
+-1. CI is green on `main` on all three jobs: linux (py3.12) and macos-system-python, including `scripts/smoke.sh`, and `browser` (the 112 browser smokes, none skipped; 417 tests outside the browser suite), and the `gate` job passed. **No release tag while a `main-red` issue is open** ([issues labelled main-red](https://github.com/peakabhishek/cadence/issues?q=is%3Aopen+label%3Amain-red)): close it only after a green run on `main`.
++1. **Actions minutes (release prep, not release day):** run `python3 scripts/actions_minutes.py`. It reads the account's GitHub Actions usage for the current billing period (`GET /users/{username}/settings/billing/usage`, with a fallback to the older `/settings/billing/actions` if that is still served) and reports Linux-equivalent minutes remaining of the included allowance (2,000 on GitHub Free; macOS minutes count 10× and Windows 2× when the API returns raw minutes). Exit 0 means at least 20% remain. Exit 1 means under 20%: run the local Docker fallback (Python 3.12 and 3.9, below) during this prep, not on release day. Exit 2 means the billing API could not be read (403/404, or a token without billing access). This minutes check stays manual: do not add the `user` scope to the token to make the API readable. Check [the billing dashboard](https://github.com/settings/billing) by hand, then re-run with `--manual-check <percent-remaining> --checked-by <name>` (or set `CADENCE_ACTIONS_MANUAL_PERCENT` and `CADENCE_ACTIONS_CHECKED_BY`) and note the same percent and name on the release PR. Unknown without a recorded manual check is a fail of this step — do not treat exit 2 as a pass. A recorded manual percent under 20% also fails (exit 1). When the API is readable, its value wins over a recorded manual check. The script never prints tokens.
++2. CI is green on `main` on all three jobs: linux (py3.12) and macos-system-python, including `scripts/smoke.sh`, and `browser` (the 112 browser smokes, none skipped; 417 tests outside the browser suite), and the `gate` job passed. **No release tag while a `main-red` issue is open** ([issues labelled main-red](https://github.com/peakabhishek/cadence/issues?q=is%3Aopen+label%3Amain-red)): close it only after a green run on `main`. If CI cannot run, use the local Docker fallback in *Local CI* and still get an explicit decision before any merge that skips the CI `gate`.
+ 
+ ### CI jobs and cost
+ 
+@@ -32,8 +33,8 @@ The repo is private on GitHub Free ($12 a month, about 2,000 Linux minutes; macO
+ - Concurrency: a workflow-level group cancels an in-progress CI run for the same pull request when a new push arrives, so superseded runs do not burn minutes. An in-progress run on `main` is not cancelled (`cancel-in-progress` is false). GitHub still keeps only one pending run per group, so a burst of pushes to `main` can skip a middle commit. That is rare because every merge goes through `scripts/merge_pr.sh`. The browser job also keeps its own `browser-<ref>` group.
+ - `main-red` (`.github/workflows/main-red.yml`): after each CI run on a push to `main`, if the browser job failed (or `gate` failed, which covers skipped or missing browser tests), it opens an issue labelled `main-red` with the run link (creating the label if needed), or comments on the one already open. It reuses CI's run instead of running the tests twice. A browser job cancelled by a newer push isn't reported.
+ - `Staging` (`.github/workflows/staging.yml`, Ubuntu): only when someone adds the `staging` label, 45 minutes (90 on request). About 10 PRs a month × 1–2 runs × 45 min = 450–900 Linux minutes, shared with CI. If the month's Actions usage passes 80%, pause staging first (`gh workflow disable staging.yml`). A push, close or merge on a labelled PR starts a 1-minute `stop` job that cancels the copy and removes the label.
+-2. In `CHANGELOG.md`, change `## [X.Y.Z] - Unreleased` to today's date, in a PR.
+-3. `git tag -a vX.Y.Z -m "Cadence vX.Y.Z" && git push origin vX.Y.Z`
++3. In `CHANGELOG.md`, change `## [X.Y.Z] - Unreleased` to today's date, in a PR.
++4. `git tag -a vX.Y.Z -m "Cadence vX.Y.Z" && git push origin vX.Y.Z`
+ 
+ ## Merging to main (peakroutine-dev#4)
+ 
+@@ -46,29 +47,37 @@ sh scripts/merge_pr.sh 45             # check, then merge
+ 
+ It reads the PR's head SHA, checks that the newest `gate` check run on exactly that SHA concluded `success` (via `gh api .../commits/<sha>/check-runs`), and only then runs `gh pr merge <n> --merge --match-head-commit <sha>`, so a push after the check can't be merged unchecked. It also refuses a release PR (the `release` label or a `release/*` head, judged from the labels and head as they are at merge time) unless `macos-system-python` concluded `success` on that exact SHA. A green `gate` from a run that skipped macOS, before the label was added, does not count. Otherwise it exits 1 and prints why (no gate run on that SHA, gate failed or still running, release PR missing a successful macOS run, PR is a draft, closed, or not based on `main`). Reviews still come first (pr-review-checklist); the script checks CI only.
+ 
+-### One-time override for release 1.2.0 (26 Nov 2026): local Docker GO instead of CI
++## Local CI
+ 
+-**One-time use only for 1.2.0. Remove it after 1.2.0** (the `--local-go`/`--go-sha` branch in `scripts/merge_pr.sh`, its tests in `tests/test_ci_gate.py`, and this section). GitHub Actions minutes ran out for November, so CI can't run on the 1.2.0 release PR. the product owner asked for the release today (26 Nov 2026), with QA run locally in Docker on the full CI suite instead.
++This is the fallback when GitHub Actions cannot run (minutes exhausted, or `scripts/actions_minutes.py` has flagged remaining included minutes under 20%). Build and keep both images as part of release prep, not on release day. It does not replace CI for merge gating: every merge to main still requires a successful `gate` check on the PR's exact head SHA, through `scripts/merge_pr.sh`. Any merge without CI still needs an explicit decision.
+ 
+-1. QA runs the full suite on the release PR's exact head SHA, in Docker (or natively if Docker can't run there), and posts PASS/FAIL with the log and a GO or NO-GO comment on the PR:
++### Python 3.12 (CI linux + browser)
+ 
+-   ```sh
+-   docker build -f ci/Dockerfile.local-ci -t cadence-local-ci .
+-   docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci <sha>
+-   # natively, with Python 3.12, Playwright and Chromium on the machine:
+-   sh scripts/local_ci.sh <sha>
+-   ```
++The default image matches `ci.yml`: Python 3.12 and Node 20. It runs the linux unit tests, `tests.test_ci_gate`, `scripts/smoke.sh`, and the full browser suite (`scripts/run_browser_tests.sh`, 0 skipped).
+ 
+-   `scripts/local_ci.sh` checks out `<sha>` in a temporary worktree and runs, each logged separately with `Ran N`, `OK` and 0 skipped: the CI linux job's unit tests (`python -m unittest discover -s tests -v`), `tests.test_ci_gate` on its own, `scripts/smoke.sh`, and the full browser suite through `scripts/run_browser_tests.sh` (any skip fails). It prints the SHA, each suite's counts and a final PASS or FAIL, and writes `local-ci-<sha>-<time>.log`. macOS (the laptop's system Python 3.9) does not run in Docker; say so in the GO.
++```sh
++docker build -f ci/Dockerfile.local-ci -t cadence-local-ci .
++docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci <sha>
++# natively, with Python 3.12, Playwright and Chromium on the machine:
++sh scripts/local_ci.sh <sha>
++# or: sh scripts/local_ci.sh --python 3.12 <sha>
++```
++
++### Python 3.9 (Abhishek's Mac / macos-system-python)
+ 
+-2. With QA's GO on that SHA, merge the release PR with the override:
++A 3.9 variant of the same Dockerfile catches syntax that only 3.10 or newer accept, which the 3.12 image would miss. It runs the linux unit tests, `tests.test_ci_gate`, `scripts/smoke.sh`, and `python3 -m compileall` on every `.py` file. The browser suite is off unless you pass `--browser` (and built the image with Playwright).
+ 
+-   ```sh
+-   CADENCE_RELEASE_OVERRIDE=1.2.0 sh scripts/merge_pr.sh --dry-run --local-go <GO comment URL> --go-sha <sha> <pr>
+-   CADENCE_RELEASE_OVERRIDE=1.2.0 sh scripts/merge_pr.sh --local-go <GO comment URL> --go-sha <sha> <pr>
+-   ```
++```sh
++docker build -f ci/Dockerfile.local-ci --build-arg PYTHON_VERSION=3.9 --build-arg INSTALL_PLAYWRIGHT=0 -t cadence-local-ci-py39 .
++docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci-py39 <sha>
++# natively, with the laptop's python3 (3.9 on macOS):
++sh scripts/local_ci.sh --python 3.9 <sha>
++# optional browser suite on 3.9 (needs Playwright and Chromium):
++#   docker build ... --build-arg PYTHON_VERSION=3.9 --build-arg INSTALL_PLAYWRIGHT=1 -t cadence-local-ci-py39 .
++#   docker run ... cadence-local-ci-py39 --browser <sha>
++```
+ 
+-   It is refused unless `CADENCE_RELEASE_OVERRIDE` is exactly `1.2.0`, the URL is a GitHub comment link (`.../pull/N#issuecomment-N`), and `--go-sha` (7+ hex characters) matches the PR's head SHA now. The usual PR checks still apply (open, not a draft, based on `main`). It skips only the `gate` and `macos-system-python` check-run reads, prints a loud warning, posts a PR comment ("Merge override used", who ran it, the head SHA and the GO link) and then runs `gh pr merge <n> --merge --match-head-commit <sha>`. If the comment can't be posted, it doesn't merge. Any push after QA's GO changes the head, so the override refuses until QA re-runs on the new SHA.
++`scripts/local_ci.sh` checks out `<sha>` in a temporary worktree and runs each suite logged separately with `Ran N`, `OK` and 0 skipped (compileall is a plain exit code). It prints the SHA, each suite's counts and a final PASS or FAIL, and writes `local-ci-<sha>-py<version>-<time>.log`. `--python` selects 3.12 or 3.9 (the Docker image sets `CADENCE_LOCAL_CI_PYTHON` to match the build arg).
+ 
+ ## Deploy (update to a new release)
+ 
+diff --git a/scripts/actions_minutes.py b/scripts/actions_minutes.py
+new file mode 100755
+index 0000000..22b5c37
+--- /dev/null
++++ b/scripts/actions_minutes.py
+@@ -0,0 +1,495 @@
++#!/usr/bin/env python3
++"""Release-prep check: remaining GitHub Actions included minutes for the billing period.
++
++Reads the account's usage via the GitHub billing REST API, using `gh`'s signed-in
++token (never printed). Prefers the enhanced usage endpoint
++GET /users/{username}/settings/billing/usage; falls back to the older
++GET /users/{username}/settings/billing/actions if that is still served.
++
++Exit codes:
++  0  remaining included minutes are at least 20% (API, or a recorded
++     manual check of at least 20% when the API is unreadable)
++  1  remaining included minutes are under 20% (API, or a recorded
++     manual check under 20% when the API is unreadable)
++  2  unknown: the API could not be read and no manual check was recorded.
++     This fails the release-prep check. Do not treat it as a pass.
++
++To record a manual check after reading the dashboard at MANUAL_URL:
++  --manual-check <percent-remaining> --checked-by <name>
++or CADENCE_ACTIONS_MANUAL_PERCENT and CADENCE_ACTIONS_CHECKED_BY.
++When the API is readable, its value wins over a recorded manual check.
++The minutes check stays manual; this script does not request the `user`
++scope.
++
++The included allowance on GitHub Free is $12 a month, which is 2,000
++Linux-equivalent minutes at the standard Linux rate of $0.006/min. macOS and
++Windows cost more: if the API returns raw runner minutes, they are converted
++with the usual multipliers (Linux 1x, Windows 2x, macOS 10x). If the payload
++already has a dollar amount, that amount is converted to Linux-equivalent
++minutes at $0.006/min instead, so the rate is not applied twice.
++
++CADENCE_BILLING_USER overrides the GitHub username (default: the signed-in
++`gh` user, else peakabhishek). CADENCE_ACTIONS_INCLUDED_MINUTES overrides the
++2,000-minute allowance.
++"""
++from __future__ import print_function
++
++import json
++import os
++import subprocess
++import sys
++from datetime import datetime, timezone
++
++
++MANUAL_URL = "https://github.com/settings/billing"
++USAGE_PATH = "/users/{user}/settings/billing/usage"
++LEGACY_PATH = "/users/{user}/settings/billing/actions"
++EXIT_OK = 0
++EXIT_LOW = 1
++EXIT_UNKNOWN = 2
++THRESHOLD = 0.20
++# GitHub Free included compute is $12/month; standard Linux (actions_linux) is $0.006/min.
++DEFAULT_INCLUDED_MINUTES = 2000
++LINUX_RATE_USD = 0.006
++# Used only when the payload gives raw minutes and no dollar amount.
++SKU_MULTIPLIERS = (
++    ("macos", 10),
++    ("windows", 2),
++    ("linux", 1),
++)
++
++
++class ManualCheck(object):
++    """A recorded reading from the billing dashboard, used only when the API is unknown."""
++
++    def __init__(self, percent, checked_by):
++        self.percent = float(percent)
++        self.checked_by = checked_by
++
++
++def parse_percent(raw):
++    """Parse a remaining-percent value such as '25' or '25%'."""
++    text = (raw or "").strip()
++    if text.endswith("%"):
++        text = text[:-1].strip()
++    try:
++        value = float(text)
++    except (TypeError, ValueError):
++        raise ValueError("not a percentage")
++    if value < 0 or value > 100:
++        raise ValueError("percentage out of range")
++    return value
++
++
++def read_manual(cli_percent, cli_checked_by, environ=None):
++    """Return (ManualCheck or None, error_message or None).
++
++    CLI flags win over CADENCE_ACTIONS_MANUAL_PERCENT / CADENCE_ACTIONS_CHECKED_BY.
++    Both a percent and a name are required if either is set.
++    """
++    env = environ if environ is not None else os.environ
++    percent_raw = cli_percent
++    if percent_raw is None:
++        percent_raw = (env.get("CADENCE_ACTIONS_MANUAL_PERCENT") or "").strip() or None
++    checked_by = cli_checked_by
++    if checked_by is None:
++        checked_by = (env.get("CADENCE_ACTIONS_CHECKED_BY") or "").strip() or None
++    if percent_raw is None and checked_by is None:
++        return None, None
++    if percent_raw is None or not checked_by:
++        return None, (
++            "actions_minutes: a manual check needs both a remaining percent and "
++            "who checked (--manual-check and --checked-by, or "
++            "CADENCE_ACTIONS_MANUAL_PERCENT and CADENCE_ACTIONS_CHECKED_BY)."
++        )
++    try:
++        percent = parse_percent(percent_raw)
++    except ValueError:
++        return None, (
++            "actions_minutes: --manual-check must be a percentage from 0 to 100, "
++            "not %s." % percent_raw
++        )
++    return ManualCheck(percent, checked_by.strip()), None
++
++
++def _utcnow():
++    return datetime.now(timezone.utc)
++
++
++def default_user():
++    override = os.environ.get("CADENCE_BILLING_USER", "").strip()
++    if override:
++        return override
++    try:
++        out = subprocess.check_output(
++            ["gh", "api", "user", "--jq", ".login"],
++            stderr=subprocess.DEVNULL,
++        )
++        name = out.decode("utf-8", "replace").strip()
++        if name:
++            return name
++    except (OSError, subprocess.CalledProcessError):
++        pass
++    return "peakabhishek"
++
++
++def included_minutes():
++    raw = os.environ.get("CADENCE_ACTIONS_INCLUDED_MINUTES", "").strip()
++    if raw:
++        try:
++            value = int(raw)
++        except ValueError:
++            value = 0
++        if value > 0:
++            return value
++    return DEFAULT_INCLUDED_MINUTES
++
++
++def _gh_api(path, headers=None):
++    """GET a GitHub REST path with `gh`. Returns (status_code, parsed_or_None, error_text).
++
++    `gh api` writes the body to stdout even on 4xx when --input isn't used; we
++    pass -w to append the status, and never log the process environment.
++    """
++    args = ["gh", "api", "-i", path]
++    extra_headers = headers or {}
++    for key, value in extra_headers.items():
++        args.extend(["-H", "%s: %s" % (key, value)])
++    try:
++        proc = subprocess.run(
++            args,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.PIPE,
++            check=False,
++        )
++    except OSError as exc:
++        return 0, None, "could not run gh: %s" % exc
++    stdout = proc.stdout.decode("utf-8", "replace")
++    stderr = proc.stderr.decode("utf-8", "replace")
++    status, body = _split_http(stdout)
++    if status == 0:
++        # Some gh versions fail before writing headers.
++        return proc.returncode or 0, None, _scrub((stderr or stdout or "gh api failed").strip())
++    parsed = None
++    text = body.strip()
++    if text:
++        try:
++            parsed = json.loads(text)
++        except ValueError:
++            parsed = None
++    err = ""
++    if status >= 400:
++        err = _message_from_body(parsed, text) or _scrub(stderr.strip()) or "HTTP %s" % status
++    return status, parsed, err
++
++
++def _split_http(raw):
++    """Split an `gh api -i` response into (status, body). Status is 0 if missing."""
++    if not raw:
++        return 0, ""
++    # Headers and body are separated by a blank line. gh may follow redirects
++    # and emit more than one header block; use the last one.
++    parts = raw.split("\r\n\r\n")
++    if len(parts) == 1:
++        parts = raw.split("\n\n")
++    header, body = (parts[-2], parts[-1]) if len(parts) >= 2 else (parts[0], "")
++    status = 0
++    for line in header.splitlines():
++        if line.upper().startswith("HTTP/"):
++            bits = line.split()
++            if len(bits) >= 2 and bits[1].isdigit():
++                status = int(bits[1])
++    return status, body
++
++
++def _message_from_body(parsed, text):
++    if isinstance(parsed, dict):
++        msg = parsed.get("message")
++        if isinstance(msg, str) and msg.strip():
++            return _scrub(msg.strip())
++    if text and not text.lstrip().startswith("{"):
++        return _scrub(text.splitlines()[0][:200])
++    return ""
++
++
++def _scrub(text):
++    """Drop anything that looks like a token from a string we might print."""
++    if not text:
++        return text
++    redacted = text
++    for key in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN"):
++        val = os.environ.get(key)
++        if val:
++            redacted = redacted.replace(val, "[redacted]")
++    out = []
++    for part in redacted.split():
++        if part.startswith(("ghp_", "gho_", "ghu_", "ghs_", "github_pat_")):
++            out.append("[redacted]")
++        else:
++            out.append(part)
++    return " ".join(out)
++
++
++def multiplier_for_sku(sku):
++    name = (sku or "").lower()
++    for needle, factor in SKU_MULTIPLIERS:
++        if needle in name:
++            return factor
++    return 1
++
++
++def linux_equivalent_minutes(item):
++    """Convert one usage item to Linux-equivalent Actions minutes, or 0 if it is not Actions compute."""
++    if not isinstance(item, dict):
++        return 0
++    product = (item.get("product") or "").lower()
++    sku = (item.get("sku") or "").lower()
++    is_actions = product in ("actions", "github actions") or sku.startswith("actions_")
++    if not is_actions:
++        return 0
++    if "storage" in sku or "cache" in sku:
++        return 0
++    amount = item.get("netAmount")
++    if amount is None:
++        amount = item.get("grossAmount")
++    if amount is not None:
++        try:
++            return float(amount) / LINUX_RATE_USD
++        except (TypeError, ValueError, ZeroDivisionError):
++            return 0
++    qty = item.get("quantity")
++    if qty is None:
++        qty = item.get("netQuantity")
++    if qty is None:
++        qty = item.get("grossQuantity")
++    try:
++        minutes = float(qty)
++    except (TypeError, ValueError):
++        return 0
++    unit = (item.get("unitType") or "").lower()
++    if unit and unit not in ("minute", "minutes", "min"):
++        return 0
++    return minutes * multiplier_for_sku(sku)
++
++
++def parse_usage_payload(payload):
++    """Sum Linux-equivalent minutes from an enhanced usage or usage/summary report."""
++    if not isinstance(payload, dict):
++        return None
++    items = payload.get("usageItems")
++    if items is None:
++        return None
++    if not isinstance(items, list):
++        return None
++    total = 0.0
++    for item in items:
++        total += linux_equivalent_minutes(item)
++    return total
++
++
++def parse_legacy_payload(payload):
++    """Read included + used minutes from the deprecated /settings/billing/actions body.
++
++    total_minutes_used is already in Linux-equivalent (billable) minutes.
++    """
++    if not isinstance(payload, dict):
++        return None
++    if "total_minutes_used" not in payload and "included_minutes" not in payload:
++        return None
++    try:
++        used = int(payload.get("total_minutes_used") or 0)
++    except (TypeError, ValueError):
++        return None
++    included = payload.get("included_minutes")
++    try:
++        included_n = int(included) if included is not None else None
++    except (TypeError, ValueError):
++        included_n = None
++    return used, included_n
++
++
++def remaining_fraction(used, included):
++    if included <= 0:
++        return None
++    left = included - used
++    if left < 0:
++        left = 0
++    return left / float(included)
++
++
++def format_report(user, year, month, used, included, source):
++    left = included - used
++    if left < 0:
++        left = 0
++    frac = remaining_fraction(used, included)
++    pct = frac * 100 if frac is not None else 0
++    lines = [
++        "actions_minutes: GitHub Actions usage for %s, %04d-%02d (from %s)" % (user, year, month, source),
++        "actions_minutes: used %.1f of %d included Linux-equivalent minutes (%.1f%% remaining)" % (
++            used, included, pct,
++        ),
++    ]
++    if frac is not None and frac < THRESHOLD:
++        lines.append(
++            "actions_minutes: FAIL - remaining included minutes are under 20%%. "
++            "Run the local Docker fallback (Python 3.12 and 3.9) during release prep, "
++            "not on release day. A merge without CI still needs an explicit decision. "
++            "Dashboard: %s" % MANUAL_URL
++        )
++    else:
++        lines.append("actions_minutes: OK - remaining included minutes are at least 20%.")
++    return "\n".join(lines)
++
++
++def unknown_message(reason):
++    reason = _scrub(reason or "the billing API could not be read")
++    return (
++        "actions_minutes: cannot read billing, check manually at %s (%s)."
++        % (MANUAL_URL, reason)
++    )
++
++
++def _manual_lines(manual):
++    return "actions_minutes: using recorded manual check: %.1f%% remaining, checked by %s." % (
++        manual.percent, _scrub(manual.checked_by),
++    )
++
++
++def apply_manual_or_unknown(err, manual):
++    """When the API is unreadable, a recorded manual check is required to pass."""
++    base = unknown_message(err)
++    if manual is None:
++        return EXIT_UNKNOWN, (
++            "%s Unknown without a recorded manual check is a fail of the "
++            "release-prep check. After checking the dashboard, record one with "
++            "--manual-check <percent-remaining> --checked-by <name> "
++            "(or CADENCE_ACTIONS_MANUAL_PERCENT and CADENCE_ACTIONS_CHECKED_BY)."
++            % base
++        )
++    line = _manual_lines(manual)
++    if manual.percent / 100.0 < THRESHOLD:
++        fail = (
++            "actions_minutes: FAIL - remaining included minutes are under 20%%. "
++            "Run the local Docker fallback (Python 3.12 and 3.9) during release prep, "
++            "not on release day. A merge without CI still needs an explicit decision. "
++            "Dashboard: %s" % MANUAL_URL
++        )
++        return EXIT_LOW, "\n".join([base, line, fail])
++    ok = "actions_minutes: OK - remaining included minutes are at least 20%."
++    return EXIT_OK, "\n".join([base, line, ok])
++
++
++def fetch_usage(user, year, month, get=None):
++    """Return (kind, payload_or_none, error). kind is 'usage', 'legacy', or 'unknown'."""
++    getter = get or _gh_api
++    path = "%s?year=%d&month=%d" % (USAGE_PATH.format(user=user), year, month)
++    status, parsed, err = getter(path, headers={"Accept": "application/vnd.github+json"})
++    if status == 200 and parse_usage_payload(parsed) is not None:
++        return "usage", parsed, ""
++    usage_err = "usage endpoint HTTP %s%s" % (status or "?", (": " + err) if err else "")
++    if status not in (401, 403, 404, 0) and parse_usage_payload(parsed) is None and status == 200:
++        usage_err = "usage endpoint returned a payload we could not parse"
++
++    legacy = LEGACY_PATH.format(user=user)
++    status2, parsed2, err2 = getter(legacy, headers={"Accept": "application/vnd.github+json"})
++    if status2 == 200 and parse_legacy_payload(parsed2) is not None:
++        return "legacy", parsed2, ""
++    legacy_err = "legacy endpoint HTTP %s%s" % (status2 or "?", (": " + err2) if err2 else "")
++    return "unknown", None, "%s; %s" % (usage_err, legacy_err)
++
++
++def evaluate(user, year, month, get=None, included=None, manual=None):
++    """Return (exit_code, message) for one billing period.
++
++    `manual` is a ManualCheck used only when the API is unreadable. When the
++    API is readable, its value wins and a recorded manual check is ignored.
++    """
++    kind, payload, err = fetch_usage(user, year, month, get=get)
++    if kind == "unknown":
++        return apply_manual_or_unknown(err, manual)
++    allowance = included if included is not None else included_minutes()
++    if kind == "legacy":
++        parsed = parse_legacy_payload(payload)
++        if parsed is None:
++            return EXIT_UNKNOWN, unknown_message("legacy payload could not be parsed")
++        used, legacy_included = parsed
++        if legacy_included and legacy_included > 0:
++            allowance = legacy_included
++        source = "GET %s" % LEGACY_PATH.format(user=user)
++    else:
++        used = parse_usage_payload(payload)
++        if used is None:
++            return EXIT_UNKNOWN, unknown_message("usage payload could not be parsed")
++        source = "GET %s" % USAGE_PATH.format(user=user)
++    frac = remaining_fraction(used, allowance)
++    if frac is None:
++        return apply_manual_or_unknown("included minutes is not a positive number", manual)
++    code = EXIT_LOW if frac < THRESHOLD else EXIT_OK
++    report = format_report(user, year, month, used, allowance, source)
++    if manual is not None:
++        report = "%s\nactions_minutes: recorded manual check (%.1f%% remaining, checked by %s) was ignored because the billing API was readable." % (
++            report, manual.percent, _scrub(manual.checked_by),
++        )
++    return code, report
++
++
++def main(argv=None, get=None, stdout=None, stderr=None):
++    out = stdout if stdout is not None else sys.stdout
++    err_out = stderr if stderr is not None else sys.stderr
++    argv = list(sys.argv[1:] if argv is None else argv)
++    now = _utcnow()
++    year, month = now.year, now.month
++    user = default_user()
++    cli_percent = None
++    cli_checked_by = None
++    # Tiny CLI for tests and for checking a specific month.
++    i = 0
++    while i < len(argv):
++        arg = argv[i]
++        if arg in ("-h", "--help"):
++            out.write(
++                "usage: python3 scripts/actions_minutes.py [--user <login>] [--year YYYY] [--month M]\n"
++                "       [--manual-check <percent-remaining> --checked-by <name>]\n"
++                "Exit 0 if remaining included minutes >= 20%%, 1 if under 20%%.\n"
++                "Exit 2 if the billing API could not be read and no manual check was recorded\n"
++                "(this fails the release-prep check; do not treat it as a pass).\n"
++                "When the API is unknown, record a dashboard reading with --manual-check\n"
++                "and --checked-by (or CADENCE_ACTIONS_MANUAL_PERCENT and\n"
++                "CADENCE_ACTIONS_CHECKED_BY). When the API is readable, its value wins.\n"
++                "Never prints tokens. Check by hand: %s\n" % MANUAL_URL
++            )
++            return 0
++        if arg == "--user" and i + 1 < len(argv):
++            user = argv[i + 1]
++            i += 2
++            continue
++        if arg == "--year" and i + 1 < len(argv):
++            year = int(argv[i + 1])
++            i += 2
++            continue
++        if arg == "--month" and i + 1 < len(argv):
++            month = int(argv[i + 1])
++            i += 2
++            continue
++        if arg == "--manual-check" and i + 1 < len(argv):
++            cli_percent = argv[i + 1]
++            i += 2
++            continue
++        if arg == "--checked-by" and i + 1 < len(argv):
++            cli_checked_by = argv[i + 1]
++            i += 2
++            continue
++        err_out.write("actions_minutes: unexpected argument: %s\n" % arg)
++        return 2
++    manual, manual_err = read_manual(cli_percent, cli_checked_by)
++    if manual_err:
++        err_out.write(manual_err + "\n")
++        return EXIT_UNKNOWN
++    code, message = evaluate(user, year, month, get=get, manual=manual)
++    stream = err_out if code == EXIT_UNKNOWN else out
++    stream.write(message + "\n")
++    return code
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/scripts/local_ci.sh b/scripts/local_ci.sh
+index 3156426..2035b32 100755
+--- a/scripts/local_ci.sh
++++ b/scripts/local_ci.sh
+@@ -1,30 +1,74 @@
+ #!/bin/sh
+-# Run the CI suite locally on one commit (release 1.2.0, 26 Nov 2026: GitHub Actions minutes ran out).
++# Run the CI suite locally on one commit. For local checking and the release-prep
++# fallback when Actions minutes have run out; it does not replace CI for merging.
++# Any merge without CI still needs an explicit decision.
+ #
+-#   sh scripts/local_ci.sh <sha>                    # natively: Python 3.12 + Playwright + Chromium
++#   sh scripts/local_ci.sh [--python 3.12|3.9] [--browser|--no-browser] <sha>
+ #   docker build -f ci/Dockerfile.local-ci -t cadence-local-ci .
+ #   docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci <sha>
++#   docker build -f ci/Dockerfile.local-ci --build-arg PYTHON_VERSION=3.9 --build-arg INSTALL_PLAYWRIGHT=0 -t cadence-local-ci-py39 .
++#   docker run --rm -v "$PWD:/src:ro" -v "$PWD/local-ci-logs:/logs" cadence-local-ci-py39 <sha>
+ #
+ # It clones this repo (with its tags; some tests read v1.0.2 and v1.1.0) into a temp folder,
+ # checks out <sha> detached, and runs, each logged on its own:
+ #   1. linux-unit   the CI linux job's unit tests: every tests/test_*.py module except
+-#                   test_browser_smoke (CI's linux job skips that module; step 4 runs it in full), TZ=UTC
+-#   2. ci-gate      tests.test_ci_gate on its own (merge gate, merge_pr.sh and its override)
++#                   test_browser_smoke (CI's linux job skips that module; the browser step
++#                   runs it in full), TZ=UTC
++#   2. ci-gate      tests.test_ci_gate on its own (merge gate and merge_pr.sh)
+ #   3. smoke        scripts/smoke.sh (real server on a free port, temp config and folder)
+-#   4. browser      the FULL browser suite through scripts/run_browser_tests.sh (TZ=Asia/Kolkata,
+-#                   CADENCE_REQUIRE_BROWSER=1; any skip fails), as the CI browser job does
++#   4. merge-js / merge-py  the shared merge cases (scripts/run_merge_cases.sh), as the
++#                   merge-cases-js / merge-cases-py CI jobs
++#   5. compileall   python -m compileall on every .py file (default on --python 3.9, to
++#                   catch 3.10+ syntax the 3.12 image would accept)
++#   6. browser      the FULL browser suite through scripts/run_browser_tests.sh (TZ=Asia/Kolkata,
++#                   CADENCE_REQUIRE_BROWSER=1; any skip fails), as the CI browser job does.
++#                   On --python 3.12 this is on by default; on 3.9 it is off unless --browser.
+ # A unittest suite passes only with "Ran N tests" (N > 0), "OK" and 0 skipped. It prints the SHA,
+ # each suite's counts and time, and a final PASS or FAIL (exit 0 or 1), and writes the whole run to
+ # $CADENCE_LOCAL_CI_LOGS/local-ci-<sha7>-<YYYYMMDD-HHMMSS>.log (default: ./local-ci-logs).
+ # The browser run rewrites screenshots under docs/screens in the temp clone only; the source tree
+-# is never touched. macOS (the laptop's system Python 3.9) can't run here: say so in any GO.
+-# Needs git and node (the unit tests run tests/js/*.js, as on GitHub's ubuntu-latest runner).
+-# PYTHON picks the interpreter (default python3); CADENCE_CHROME points at a Chromium if
+-# Playwright's own isn't installed. Synthetic test data only.
++# is never touched. Needs git and node (the unit tests run tests/js/*.js, as on GitHub's
++# ubuntu-latest runner). PYTHON picks the interpreter (default python3); CADENCE_CHROME points
++# at a Chromium if Playwright's own isn't installed. CADENCE_LOCAL_CI_PYTHON (set by the Docker
++# image) is the default for --python. Synthetic test data only.
+ set -eu
+ HERE="$(cd "$(dirname "$0")/.." && pwd)"
+ PY="${PYTHON:-python3}"
+-[ $# -eq 1 ] || { echo "usage: sh scripts/local_ci.sh <sha>" >&2; exit 2; }
++PYTHON_SERIES="${CADENCE_LOCAL_CI_PYTHON:-3.12}"
++RUN_BROWSER=""
++
++usage() {
++  echo "usage: sh scripts/local_ci.sh [--python 3.12|3.9] [--browser|--no-browser] <sha>" >&2
++  exit 2
++}
++
++while [ $# -gt 0 ]; do
++  case "$1" in
++    --python)
++      [ $# -ge 2 ] || usage
++      PYTHON_SERIES="$2"
++      shift
++      ;;
++    --py39) PYTHON_SERIES="3.9" ;;
++    --browser) RUN_BROWSER=1 ;;
++    --no-browser) RUN_BROWSER=0 ;;
++    -h|--help)
++      sed -n '2,32p' "$0"
++      exit 0
++      ;;
++    -*) usage ;;
++    *) break ;;
++  esac
++  shift
++done
++[ $# -eq 1 ] || usage
++case "$PYTHON_SERIES" in
++  3.9|3.12) ;;
++  *) echo "local_ci: FAIL - --python must be 3.9 or 3.12, not $PYTHON_SERIES" >&2; exit 2 ;;
++esac
++if [ -z "$RUN_BROWSER" ]; then
++  if [ "$PYTHON_SERIES" = "3.9" ]; then RUN_BROWSER=0; else RUN_BROWSER=1; fi
++fi
+ REV="$1"
+ SRC_REPO="${CADENCE_LOCAL_CI_REPO:-$HERE}"
+ SHA="$(git -C "$SRC_REPO" rev-parse --verify --quiet "$REV^{commit}")" \
+@@ -33,7 +77,7 @@ LOGDIR="${CADENCE_LOCAL_CI_LOGS:-$PWD/local-ci-logs}"
+ mkdir -p "$LOGDIR"
+ LOGDIR="$(cd "$LOGDIR" && pwd)"
+ STAMP="$(date +%Y%m%d-%H%M%S)"
+-LOG="$LOGDIR/local-ci-$(printf '%.7s' "$SHA")-$STAMP.log"
++LOG="$LOGDIR/local-ci-$(printf '%.7s' "$SHA")-py${PYTHON_SERIES}-$STAMP.log"
+ WORK="$(mktemp -d "${TMPDIR:-/tmp}/cadence-local-ci.XXXXXX")"
+ trap 'rm -rf "$WORK"' EXIT
+ : >"$LOG"
+@@ -43,14 +87,21 @@ say "local_ci: Cadence local CI on $SHA"
+ say "local_ci: started $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S IST')"
+ if [ -f /.dockerenv ] || [ -n "${CADENCE_LOCAL_CI_DOCKER:-}" ]; then WHERE="docker"; else WHERE="native ($(uname -sm))"; fi
+ say "local_ci: where: $WHERE"
++say "local_ci: requested python: $PYTHON_SERIES"
+ say "local_ci: python: $("$PY" --version 2>&1) ($PY)"
+ say "local_ci: node: $(node --version 2>/dev/null || echo "not installed: the tests/js unit tests will fail")"
+ PWV="$("$PY" -c 'from importlib.metadata import version; print(version("playwright"))' 2>/dev/null || echo "not installed")"
+ say "local_ci: playwright: $PWV"
+ say "local_ci: chromium: ${CADENCE_CHROME:-Playwright's own}"
+-case "$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')" in
++say "local_ci: browser suite: $([ "$RUN_BROWSER" = "1" ] && echo on || echo off)"
++ACTUAL="$("$PY" -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
++if [ "$ACTUAL" != "$PYTHON_SERIES" ]; then
++  say "local_ci: WARNING - --python $PYTHON_SERIES was requested, but $PY is $ACTUAL. Use the matching image or PYTHON=."
++fi
++case "$ACTUAL" in
+   3.12) ;;
+-  *) say "local_ci: WARNING - CI runs Python 3.12 (ci.yml); this run uses another version" ;;
++  3.9) say "local_ci: this is the Python 3.9 fallback (macos-system-python / Abhishek's Mac). CI linux runs 3.12." ;;
++  *) say "local_ci: WARNING - CI linux runs Python 3.12 (ci.yml); this run uses another version" ;;
+ esac
+ 
+ git clone --quiet --no-hardlinks "$SRC_REPO" "$WORK/src" >>"$LOG" 2>&1
+@@ -112,15 +163,29 @@ run_suite smoke plain env TZ=UTC PYTHON="$PY" sh scripts/smoke.sh
+ # #54 (Quinn V5): the shared merge cases on both sides, as the merge-cases-js / merge-cases-py jobs
+ run_suite merge-js plain env PYTHON="$PY" sh scripts/run_merge_cases.sh js
+ run_suite merge-py plain env PYTHON="$PY" sh scripts/run_merge_cases.sh py
+-run_suite browser unittest env TZ=Asia/Kolkata PYTHON="$PY" CADENCE_BROWSER_SUMMARY="$WORK/browser-summary.txt" sh scripts/run_browser_tests.sh
++if [ "$PYTHON_SERIES" = "3.9" ]; then
++  # Quiet compile of every .py file; a 3.10+ construct fails this step.
++  run_suite compileall plain env TZ=UTC "$PY" -m compileall -q -x '/(\.git|local-ci-logs)/' .
++fi
++if [ "$RUN_BROWSER" = "1" ]; then
++  run_suite browser unittest env TZ=Asia/Kolkata PYTHON="$PY" CADENCE_BROWSER_SUMMARY="$WORK/browser-summary.txt" sh scripts/run_browser_tests.sh
++  CHANGED="$(git status --porcelain -- docs/screens | wc -l | tr -d ' ')"
++  say ""
++  say "local_ci: the browser run rewrote $CHANGED file(s) under docs/screens in the temp clone (source tree untouched)"
++else
++  say ""
++  say "local_ci: browser suite not run (optional on Python 3.9; pass --browser to include it)"
++fi
+ 
+-CHANGED="$(git status --porcelain -- docs/screens | wc -l | tr -d ' ')"
+ say ""
+-say "local_ci: the browser run rewrote $CHANGED file(s) under docs/screens in the temp clone (source tree untouched)"
+ say "local_ci: ================= SUMMARY ================="
+-say "local_ci: sha $SHA ($WHERE)"
++say "local_ci: sha $SHA ($WHERE, python $PYTHON_SERIES, interpreter $ACTUAL)"
+ while IFS= read -r l; do say "local_ci: $l"; done <"$RESULTS"
+-say "local_ci: not run here: macos-system-python (the laptop's Python 3.9) and GitHub CI itself"
++if [ "$PYTHON_SERIES" = "3.9" ] && [ "$RUN_BROWSER" != "1" ]; then
++  say "local_ci: not run here: browser suite (optional; pass --browser) and GitHub CI itself"
++else
++  say "local_ci: not run here: GitHub CI itself"
++fi
+ say "local_ci: finished $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S IST')"
+ if [ "$OVERALL" -eq 0 ]; then say "local_ci: PASS"; else say "local_ci: FAIL"; fi
+ say "local_ci: log $LOG"
+diff --git a/scripts/merge_pr.sh b/scripts/merge_pr.sh
+index 1bd74ac..cdbeab6 100755
+--- a/scripts/merge_pr.sh
++++ b/scripts/merge_pr.sh
+@@ -16,32 +16,18 @@
+ #   gh pr merge <n> --merge --match-head-commit <sha>
+ # so a push after the check can't slip in. Otherwise it exits 1 and says why.
+ # Needs `gh` signed in with access to the repo. CADENCE_REPO overrides the repo (owner/name).
+-#
+-# ONE-TIME OVERRIDE FOR RELEASE 1.2.0 ONLY (26 Nov 2026; Actions minutes exhausted). Remove after 1.2.0.
+-#   CADENCE_RELEASE_OVERRIDE=1.2.0 sh scripts/merge_pr.sh --local-go <GO comment URL> --go-sha <sha> <pr>
+-# skips the CI `gate` and macOS check-run checks and accepts QA's local Docker GO instead. It is
+-# refused unless the env var is exactly 1.2.0 and both a GitHub comment URL and the SHA QA tested
+-# are given. The pr-info checks (open, not draft, base main) still apply, the PR head must equal
+-# --go-sha, and the merge is still pinned with --match-head-commit. Before merging it posts a PR
+-# comment logging the override, who ran it, the SHA and the GO link; no comment, no merge.
+ set -eu
+ HERE="$(cd "$(dirname "$0")/.." && pwd)"
+ PY="${PYTHON:-python3}"
+ REPO="${CADENCE_REPO:-peakabhishek/cadence}"
+ DRY=0
+ PR=""
+-LOCAL_GO=""
+-GO_SHA=""
+-USE_OVERRIDE=0
+-OVERRIDE_VERSION="1.2.0"
+ 
+-usage() { echo "usage: sh scripts/merge_pr.sh [--dry-run] [--local-go <GO comment URL> --go-sha <sha>] <pr-number>" >&2; exit 2; }
++usage() { echo "usage: sh scripts/merge_pr.sh [--dry-run] <pr-number>" >&2; exit 2; }
+ while [ $# -gt 0 ]; do
+   case "$1" in
+     --dry-run|-n) DRY=1 ;;
+-    -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
+-    --local-go) USE_OVERRIDE=1; [ $# -ge 2 ] || usage; LOCAL_GO="$2"; shift ;;
+-    --go-sha) [ $# -ge 2 ] || usage; GO_SHA="$2"; shift ;;
++    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+     *[!0-9]*|"") usage ;;
+     *) [ -z "$PR" ] || usage; PR="$1" ;;
+   esac
+@@ -51,20 +37,6 @@ done
+ 
+ fail() { echo "merge_pr: FAIL - $*" >&2; exit 1; }
+ 
+-if [ "$USE_OVERRIDE" = "1" ] || [ -n "$GO_SHA" ]; then
+-  [ "${CADENCE_RELEASE_OVERRIDE:-}" = "$OVERRIDE_VERSION" ] \
+-    || fail "--local-go is a one-time override for release $OVERRIDE_VERSION; set CADENCE_RELEASE_OVERRIDE=$OVERRIDE_VERSION to use it"
+-  case "$LOCAL_GO" in
+-    https://github.com/*/issues/*#issuecomment-[0-9]*|https://github.com/*/pull/*#issuecomment-[0-9]*) ;;
+-    *) fail "--local-go needs the URL of QA's GO comment (https://github.com/.../issues|pull/N#issuecomment-N)" ;;
+-  esac
+-  case "$LOCAL_GO" in *[!A-Za-z0-9:/._#-]*) fail "--local-go URL has unexpected characters" ;; esac
+-  case "$GO_SHA" in
+-    ""|*[!0-9a-f]*) fail "--local-go needs --go-sha <the full or 7+ char SHA QA tested>" ;;
+-  esac
+-  [ "${#GO_SHA}" -ge 7 ] || fail "--go-sha must be at least 7 hex characters"
+-fi
+-
+ PR_JSON="$(gh pr view "$PR" --repo "$REPO" --json headRefOid,state,isDraft,baseRefName,headRefName,labels)" \
+   || fail "could not read PR #$PR in $REPO"
+ INFO="$(printf '%s' "$PR_JSON" | "$PY" "$HERE/scripts/ci_gate.py" pr-info 2>&1)" \
+@@ -75,33 +47,6 @@ IS_RELEASE="${INFO#* }"
+ [ "$IS_RELEASE" = "true" ] || [ "$IS_RELEASE" = "false" ] \
+   || fail "PR #$PR: unexpected pr-info output: $INFO"
+ 
+-if [ "$USE_OVERRIDE" = "1" ]; then
+-  case "$SHA" in
+-    "$GO_SHA"*) ;;
+-    *) fail "PR #$PR head is $SHA, but the local GO was for $GO_SHA; QA must re-run on the new head" ;;
+-  esac
+-  WHO="$(gh api user --jq .login 2>/dev/null || true)"
+-  WHO="${WHO:-unknown}"
+-  cat >&2 <<WARN
+-merge_pr: ********************************************************************
+-merge_pr: WARNING: CI GATE SKIPPED - one-time release $OVERRIDE_VERSION override.
+-merge_pr: PR #$PR head $SHA is merged on QA's LOCAL Docker GO, not on CI:
+-merge_pr:   $LOCAL_GO
+-merge_pr: The gate and macos-system-python check runs were NOT read. Run by: $WHO
+-merge_pr: ********************************************************************
+-WARN
+-  BODY="Merge override used (one-time, release $OVERRIDE_VERSION; scripts/merge_pr.sh --local-go). CI gate and macOS checks were skipped because Actions minutes are exhausted. Run by: $WHO. Head SHA: $SHA (merge pinned with --match-head-commit). QA local GO: $LOCAL_GO"
+-  if [ "$DRY" = "1" ]; then
+-    echo "merge_pr: dry run, would comment on PR #$PR: $BODY"
+-    echo "merge_pr: dry run, would run: gh pr merge $PR --repo $REPO --merge --match-head-commit $SHA"
+-    exit 0
+-  fi
+-  gh pr comment "$PR" --repo "$REPO" --body "$BODY" >/dev/null \
+-    || fail "could not post the override log comment on PR #$PR; not merging"
+-  gh pr merge "$PR" --repo "$REPO" --merge --match-head-commit "$SHA"
+-  exit $?
+-fi
+-
+ RUNS="$(gh api "repos/$REPO/commits/$SHA/check-runs?check_name=gate&per_page=100")" \
+   || fail "could not read the check runs on $SHA"
+ MSG="$(printf '%s' "$RUNS" | "$PY" "$HERE/scripts/ci_gate.py" check-run --sha "$SHA" --name gate 2>&1)" \
+diff --git a/tests/test_actions_minutes.py b/tests/test_actions_minutes.py
+new file mode 100644
+index 0000000..e4ea2f8
+--- /dev/null
++++ b/tests/test_actions_minutes.py
+@@ -0,0 +1,378 @@
++"""Release-prep Actions-minutes check. Standard library only; the billing API is mocked."""
++import io
++import json
++import os
++import unittest
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parent.parent
++
++import importlib.util
++spec = importlib.util.spec_from_file_location(
++    "actions_minutes", ROOT / "scripts" / "actions_minutes.py"
++)
++am = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(am)
++
++
++def usage_payload(items):
++    return {"usageItems": items}
++
++
++def actions_item(sku, quantity=None, net_amount=None, unit="minutes"):
++    item = {"product": "actions", "sku": sku, "unitType": unit}
++    if quantity is not None:
++        item["quantity"] = quantity
++    if net_amount is not None:
++        item["netAmount"] = net_amount
++    return item
++
++
++class FakeGh(object):
++    """Return canned (status, payload, err) by path prefix."""
++
++    def __init__(self, routes):
++        self.routes = routes
++        self.calls = []
++
++    def __call__(self, path, headers=None):
++        self.calls.append(path)
++        for prefix, result in self.routes:
++            if path == prefix or path.startswith(prefix + "?") or path.startswith(prefix):
++                return result
++        return 404, {"message": "Not Found"}, "Not Found"
++
++
++class MinutesMathTest(unittest.TestCase):
++    def test_macos_raw_minutes_count_tenfold(self):
++        # 100 raw macOS minutes == 1,000 Linux-equivalent (10x).
++        used = am.parse_usage_payload(usage_payload([
++            actions_item("actions_macos", quantity=100),
++        ]))
++        self.assertEqual(used, 1000)
++
++    def test_windows_raw_minutes_count_twofold(self):
++        used = am.parse_usage_payload(usage_payload([
++            actions_item("actions_windows", quantity=100),
++        ]))
++        self.assertEqual(used, 200)
++
++    def test_dollar_amount_is_preferred_over_raw_quantity(self):
++        # $9 at $0.006/min = 1,500 Linux-equivalent minutes. Do not also apply 10x.
++        used = am.parse_usage_payload(usage_payload([
++            actions_item("actions_macos", quantity=100, net_amount=9.0),
++        ]))
++        self.assertEqual(used, 1500)
++
++    def test_storage_items_are_ignored(self):
++        used = am.parse_usage_payload(usage_payload([
++            actions_item("actions_storage", quantity=50),
++            {"product": "packages", "sku": "packages", "quantity": 9, "unitType": "minutes"},
++        ]))
++        self.assertEqual(used, 0)
++
++    def test_legacy_payload(self):
++        used, included = am.parse_legacy_payload({
++            "total_minutes_used": 1700,
++            "included_minutes": 2000,
++        })
++        self.assertEqual(used, 1700)
++        self.assertEqual(included, 2000)
++
++
++class ThresholdTest(unittest.TestCase):
++    def evaluate(self, routes, included=2000, year=2026, month=11):
++        get = FakeGh(routes)
++        return am.evaluate("peakabhishek", year, month, get=get, included=included)
++
++    def test_above_threshold_is_ok(self):
++        # 1,000 of 2,000 used = 50% remaining.
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (200, usage_payload([actions_item("actions_linux", quantity=1000)]), "")),
++        ]
++        code, msg = self.evaluate(routes)
++        self.assertEqual(code, am.EXIT_OK)
++        self.assertIn("OK", msg)
++        self.assertIn("50.0% remaining", msg)
++        self.assertNotIn("gho_", msg)
++
++    def test_exactly_twenty_percent_remaining_is_ok(self):
++        # 1,600 of 2,000 used = 20% remaining: still OK (>= 20%).
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (200, usage_payload([actions_item("actions_linux", quantity=1600)]), "")),
++        ]
++        code, msg = self.evaluate(routes)
++        self.assertEqual(code, am.EXIT_OK)
++        self.assertIn("20.0% remaining", msg)
++
++    def test_below_threshold_fails(self):
++        # 1,700 of 2,000 used = 15% remaining.
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (200, usage_payload([actions_item("actions_linux", quantity=1700)]), "")),
++        ]
++        code, msg = self.evaluate(routes)
++        self.assertEqual(code, am.EXIT_LOW)
++        self.assertIn("FAIL", msg)
++        self.assertIn("under 20%", msg)
++        self.assertIn(am.MANUAL_URL, msg)
++
++    def test_macos_minutes_can_push_the_account_under(self):
++        # 190 raw macOS minutes * 10 = 1,900 Linux-equivalent of 2,000 = 5% remaining.
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (200, usage_payload([actions_item("actions_macos", quantity=190)]), "")),
++        ]
++        code, msg = self.evaluate(routes)
++        self.assertEqual(code, am.EXIT_LOW)
++        self.assertIn("1900.0 of 2000", msg)
++
++    def test_legacy_endpoint_is_used_when_usage_is_gone(self):
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (404, {"message": "Not Found"}, "Not Found")),
++            (am.LEGACY_PATH.format(user="peakabhishek"),
++             (200, {"total_minutes_used": 500, "included_minutes": 2000}, "")),
++        ]
++        code, msg = self.evaluate(routes)
++        self.assertEqual(code, am.EXIT_OK)
++        self.assertIn("settings/billing/actions", msg)
++        self.assertIn("500.0 of 2000", msg)
++
++
++class UnknownTest(unittest.TestCase):
++    def test_403_is_unknown_and_points_at_the_dashboard(self):
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (403, {"message": "Must have 'user' scope"}, "Forbidden")),
++            (am.LEGACY_PATH.format(user="peakabhishek"),
++             (403, {"message": "Must have 'user' scope"}, "Forbidden")),
++        ]
++        code, msg = am.evaluate("peakabhishek", 2026, 11, get=FakeGh(routes), included=2000)
++        self.assertEqual(code, am.EXIT_UNKNOWN)
++        self.assertNotEqual(code, am.EXIT_OK)
++        self.assertIn("cannot read billing, check manually at %s" % am.MANUAL_URL, msg)
++        self.assertIn("Unknown without a recorded manual check is a fail", msg)
++
++    def test_404_is_unknown(self):
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (404, {"message": "Not Found"}, "Not Found")),
++            (am.LEGACY_PATH.format(user="peakabhishek"),
++             (404, {"message": "Not Found"}, "Not Found")),
++        ]
++        code, msg = am.evaluate("peakabhishek", 2026, 11, get=FakeGh(routes), included=2000)
++        self.assertEqual(code, am.EXIT_UNKNOWN)
++        self.assertNotEqual(code, am.EXIT_OK)
++        self.assertIn("cannot read billing, check manually at %s" % am.MANUAL_URL, msg)
++        self.assertIn("Unknown without a recorded manual check is a fail", msg)
++
++    def test_main_writes_unknown_to_stderr_and_does_not_print_a_token(self):
++        token = "gho_this_is_not_a_real_token_value_xxxxxxxxx"
++        routes = [
++            (am.USAGE_PATH.format(user="peakabhishek"),
++             (403, {"message": "Must have user scope"}, "forbidden, token was " + token)),
++            (am.LEGACY_PATH.format(user="peakabhishek"),
++             (403, {"message": "Must have user scope"}, "forbidden, token was " + token)),
++        ]
++        stdout, stderr = io.StringIO(), io.StringIO()
++        old = os.environ.get("GH_TOKEN")
++        os.environ["GH_TOKEN"] = token
++        try:
++            code = am.main(
++                ["--user", "peakabhishek", "--year", "2026", "--month", "11"],
++                get=FakeGh(routes),
++                stdout=stdout,
++                stderr=stderr,
++            )
++        finally:
++            if old is None:
++                os.environ.pop("GH_TOKEN", None)
++            else:
++                os.environ["GH_TOKEN"] = old
++        self.assertEqual(code, am.EXIT_UNKNOWN)
++        self.assertNotEqual(code, am.EXIT_OK)
++        text = stdout.getvalue() + stderr.getvalue()
++        self.assertIn("cannot read billing, check manually at %s" % am.MANUAL_URL, text)
++        self.assertIn("Unknown without a recorded manual check is a fail", text)
++        self.assertNotIn(token, text)
++        self.assertNotIn("gho_", text)
++        self.assertIn("[redacted]", text)
++
++
++
++UNKNOWN_ROUTES = [
++    (am.USAGE_PATH.format(user="peakabhishek"),
++     (404, {"message": "Not Found"}, "Not Found")),
++    (am.LEGACY_PATH.format(user="peakabhishek"),
++     (404, {"message": "Not Found"}, "Not Found")),
++]
++
++ABOVE_ROUTES = [
++    (am.USAGE_PATH.format(user="peakabhishek"),
++     (200, usage_payload([actions_item("actions_linux", quantity=1000)]), "")),
++]
++
++BELOW_ROUTES = [
++    (am.USAGE_PATH.format(user="peakabhishek"),
++     (200, usage_payload([actions_item("actions_linux", quantity=1700)]), "")),
++]
++
++
++class ManualCheckTest(unittest.TestCase):
++    def evaluate(self, routes, manual=None):
++        return am.evaluate(
++            "peakabhishek", 2026, 11, get=FakeGh(routes), included=2000, manual=manual,
++        )
++
++    def test_unknown_without_manual_record_fails(self):
++        code, msg = self.evaluate(UNKNOWN_ROUTES, manual=None)
++        self.assertEqual(code, am.EXIT_UNKNOWN)
++        self.assertNotEqual(code, am.EXIT_OK)
++        self.assertIn("cannot read billing, check manually at %s" % am.MANUAL_URL, msg)
++        self.assertIn("Unknown without a recorded manual check is a fail", msg)
++        self.assertIn("--manual-check", msg)
++        self.assertIn("--checked-by", msg)
++
++    def test_unknown_with_manual_at_least_20_passes(self):
++        code, msg = self.evaluate(
++            UNKNOWN_ROUTES, manual=am.ManualCheck(45, "Quinn"),
++        )
++        self.assertEqual(code, am.EXIT_OK)
++        self.assertIn("45.0% remaining", msg)
++        self.assertIn("checked by Quinn", msg)
++        self.assertIn("OK", msg)
++
++    def test_unknown_with_manual_exactly_20_passes(self):
++        code, msg = self.evaluate(
++            UNKNOWN_ROUTES, manual=am.ManualCheck(20, "Tony"),
++        )
++        self.assertEqual(code, am.EXIT_OK)
++        self.assertIn("20.0% remaining", msg)
++
++    def test_unknown_with_manual_under_20_fails(self):
++        code, msg = self.evaluate(
++            UNKNOWN_ROUTES, manual=am.ManualCheck(19.9, "Quinn"),
++        )
++        self.assertEqual(code, am.EXIT_LOW)
++        self.assertIn("FAIL", msg)
++        self.assertIn("under 20%", msg)
++        self.assertIn("19.9% remaining", msg)
++        self.assertIn("checked by Quinn", msg)
++
++    def test_api_value_wins_when_readable_and_above(self):
++        # API: 50% remaining. A stale manual reading of 10% must not fail the check.
++        code, msg = self.evaluate(
++            ABOVE_ROUTES, manual=am.ManualCheck(10, "Tony"),
++        )
++        self.assertEqual(code, am.EXIT_OK)
++        self.assertIn("50.0% remaining", msg)
++        self.assertIn("ignored because the billing API was readable", msg)
++        self.assertIn("10.0% remaining", msg)
++
++    def test_api_value_wins_when_readable_and_below(self):
++        # API: 15% remaining. A manual reading of 80% must not pass the check.
++        code, msg = self.evaluate(
++            BELOW_ROUTES, manual=am.ManualCheck(80, "Tony"),
++        )
++        self.assertEqual(code, am.EXIT_LOW)
++        self.assertIn("FAIL", msg)
++        self.assertIn("15.0% remaining", msg)
++        self.assertIn("ignored because the billing API was readable", msg)
++
++    def test_main_manual_flags_pass_when_unknown(self):
++        stdout, stderr = io.StringIO(), io.StringIO()
++        code = am.main(
++            [
++                "--user", "peakabhishek", "--year", "2026", "--month", "11",
++                "--manual-check", "32%", "--checked-by", "Jeff",
++            ],
++            get=FakeGh(UNKNOWN_ROUTES),
++            stdout=stdout,
++            stderr=stderr,
++        )
++        self.assertEqual(code, am.EXIT_OK)
++        text = stdout.getvalue() + stderr.getvalue()
++        self.assertIn("32.0% remaining", text)
++        self.assertIn("checked by Jeff", text)
++        self.assertIn("OK", text)
++
++    def test_main_env_vars_pass_when_unknown(self):
++        stdout, stderr = io.StringIO(), io.StringIO()
++        old_p = os.environ.get("CADENCE_ACTIONS_MANUAL_PERCENT")
++        old_b = os.environ.get("CADENCE_ACTIONS_CHECKED_BY")
++        os.environ["CADENCE_ACTIONS_MANUAL_PERCENT"] = "25"
++        os.environ["CADENCE_ACTIONS_CHECKED_BY"] = "Steve"
++        try:
++            code = am.main(
++                ["--user", "peakabhishek", "--year", "2026", "--month", "11"],
++                get=FakeGh(UNKNOWN_ROUTES),
++                stdout=stdout,
++                stderr=stderr,
++            )
++        finally:
++            if old_p is None:
++                os.environ.pop("CADENCE_ACTIONS_MANUAL_PERCENT", None)
++            else:
++                os.environ["CADENCE_ACTIONS_MANUAL_PERCENT"] = old_p
++            if old_b is None:
++                os.environ.pop("CADENCE_ACTIONS_CHECKED_BY", None)
++            else:
++                os.environ["CADENCE_ACTIONS_CHECKED_BY"] = old_b
++        self.assertEqual(code, am.EXIT_OK)
++        text = stdout.getvalue() + stderr.getvalue()
++        self.assertIn("25.0% remaining", text)
++        self.assertIn("checked by Steve", text)
++
++    def test_main_rejects_manual_percent_without_checked_by(self):
++        stdout, stderr = io.StringIO(), io.StringIO()
++        code = am.main(
++            [
++                "--user", "peakabhishek", "--year", "2026", "--month", "11",
++                "--manual-check", "40",
++            ],
++            get=FakeGh(UNKNOWN_ROUTES),
++            stdout=stdout,
++            stderr=stderr,
++        )
++        self.assertEqual(code, am.EXIT_UNKNOWN)
++        self.assertIn("both a remaining percent and who checked", stderr.getvalue())
++
++
++class DocsAndImageTest(unittest.TestCase):
++
++    def test_dockerfile_has_a_python_3_9_build_arg(self):
++        text = (ROOT / "ci" / "Dockerfile.local-ci").read_text("utf-8")
++        self.assertIn("ARG PYTHON_VERSION=3.12", text)
++        self.assertIn("ARG INSTALL_PLAYWRIGHT=1", text)
++        self.assertIn("FROM python:${PYTHON_VERSION}-bookworm", text)
++        self.assertIn("PYTHON_VERSION=3.9", text)
++        self.assertIn("INSTALL_PLAYWRIGHT=0", text)
++        self.assertIn("cadence-local-ci-py39", text)
++
++    def test_runbook_documents_both_images_as_a_fallback_not_a_merge_gate(self):
++        runbook = " ".join((ROOT / "docs" / "runbook.md").read_text("utf-8").split()).lower()
++        self.assertIn("python 3.9", runbook)
++        self.assertIn("python 3.12", runbook)
++        self.assertIn("scripts/actions_minutes.py", runbook)
++        self.assertIn("does not replace ci", runbook)
++        self.assertIn("explicit decision", runbook)
++        self.assertIn("20%", runbook)
++        self.assertIn("compileall", runbook)
++        self.assertIn("manual check", runbook)
++        self.assertIn("--manual-check", runbook)
++        self.assertIn("--checked-by", runbook)
++        self.assertIn("unknown without a recorded manual check is a fail", runbook)
++
++    def test_local_ci_script_accepts_python_and_browser_flags(self):
++        script = (ROOT / "scripts" / "local_ci.sh").read_text("utf-8")
++        self.assertIn("--python", script)
++        self.assertIn("--browser", script)
++        self.assertIn("compileall", script)
++        self.assertIn("3.9", script)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_ci_gate.py b/tests/test_ci_gate.py
+index 72de93f..7a12b0e 100644
+--- a/tests/test_ci_gate.py
++++ b/tests/test_ci_gate.py
+@@ -363,6 +363,20 @@ class MergePrScriptTest(unittest.TestCase):
+         self.assertEqual(self.run_script("abc").returncode, 2)
+         self.assertEqual(self.run_script("1", "2").returncode, 2)
+ 
++    def test_local_go_flag_is_rejected(self):
++        # The one-time 1.2.0 override is gone. --local-go / --go-sha must be
++        # refused even if CADENCE_RELEASE_OVERRIDE is set, and must not merge.
++        self.env["CADENCE_RELEASE_OVERRIDE"] = "1.2.0"
++        go_url = "https://github.com/peakabhishek/cadence/pull/50#issuecomment-1"
++        r = self.run_script("--local-go", go_url, "--go-sha", SHA, "50")
++        self.assertEqual(r.returncode, 2, r.stderr)
++        self.assertIn("usage:", r.stderr)
++        self.assertFalse([c for c in self.calls() if c.startswith("pr merge")])
++        # --go-sha on its own is also unknown.
++        r = self.run_script("--go-sha", SHA, "50")
++        self.assertEqual(r.returncode, 2, r.stderr)
++        self.assertIn("usage:", r.stderr)
++
+     def test_release_label_added_after_skipped_macos_is_refused(self):
+         # Gate is already green from a run that skipped macOS; the label is on the PR now.
+         self.pr(head="feature-x", labels=["release"])
+@@ -447,109 +461,6 @@ class MergePrScriptTest(unittest.TestCase):
+         self.assertFalse(any("macos-system-python" in c for c in self.calls()))
+ 
+ 
+-GO_URL = "https://github.com/peakabhishek/cadence/pull/50#issuecomment-1234567890"
+-
+-
+-class MergePrLocalGoOverrideTest(unittest.TestCase):
+-    """One-time release 1.2.0 override (26 Nov 2026, Actions minutes exhausted): QA's local
+-    Docker GO stands in for the CI gate. Remove with the override after 1.2.0."""
+-
+-    tearDown = MergePrScriptTest.tearDown
+-    pr = MergePrScriptTest.pr
+-    runs = MergePrScriptTest.runs
+-    run_script = MergePrScriptTest.run_script
+-    calls = MergePrScriptTest.calls
+-
+-    def setUp(self):
+-        MergePrScriptTest.setUp(self)
+-        self.env["CADENCE_RELEASE_OVERRIDE"] = "1.2.0"
+-        self.runs({"check_runs": []})  # CI never ran: no gate, no macOS
+-        self.pr(head="release/1.2.0", labels=["release"])
+-
+-    def merges(self):
+-        return [c for c in self.calls() if c.startswith("pr merge")]
+-
+-    def comments(self):
+-        return [c for c in self.calls() if c.startswith("pr comment")]
+-
+-    def test_refused_without_the_env_var(self):
+-        for value in (None, "", "1", "1.1.0", "1.2.1", "yes"):
+-            with self.subTest(value=value):
+-                if value is None:
+-                    self.env.pop("CADENCE_RELEASE_OVERRIDE", None)
+-                else:
+-                    self.env["CADENCE_RELEASE_OVERRIDE"] = value
+-                r = self.run_script("--local-go", GO_URL, "--go-sha", SHA, "50")
+-                self.assertEqual(r.returncode, 1, r.stderr)
+-                self.assertIn("CADENCE_RELEASE_OVERRIDE=1.2.0", r.stderr)
+-                self.assertFalse(self.merges() or self.comments())
+-
+-    def test_refused_without_a_go_url_or_sha(self):
+-        cases = (
+-            ("no_value", ["--local-go"], 2),
+-            ("empty_url", ["--local-go", "", "--go-sha", SHA], 1),
+-            ("not_a_comment", ["--local-go", "https://github.com/peakabhishek/cadence/pull/50", "--go-sha", SHA], 1),
+-            ("not_github", ["--local-go", "https://example.com/x#issuecomment-1", "--go-sha", SHA], 1),
+-            ("shell_chars", ["--local-go", GO_URL + ";rm", "--go-sha", SHA], 1),
+-            ("no_sha", ["--local-go", GO_URL], 1),
+-            ("short_sha", ["--local-go", GO_URL, "--go-sha", SHA[:5]], 1),
+-            ("sha_without_url", ["--go-sha", SHA], 1),
+-        )
+-        for name, args, code in cases:
+-            with self.subTest(name):
+-                r = self.run_script(*(args + ["50"]))
+-                self.assertEqual(r.returncode, code, r.stderr)
+-                self.assertFalse(self.merges() or self.comments())
+-
+-    def test_still_checks_the_head_sha(self):
+-        r = self.run_script("--local-go", GO_URL, "--go-sha", OTHER, "50")
+-        self.assertEqual(r.returncode, 1, r.stderr)
+-        self.assertIn("local GO was for %s" % OTHER, r.stderr)
+-        self.assertFalse(self.merges() or self.comments())
+-
+-    def test_still_applies_the_pr_info_checks(self):
+-        for kw, why in ((dict(draft=True), "draft"), (dict(state="CLOSED"), "not open"),
+-                        (dict(base="release"), "not main")):
+-            with self.subTest(why):
+-                self.pr(head="release/1.2.0", labels=["release"], **kw)
+-                r = self.run_script("--local-go", GO_URL, "--go-sha", SHA, "50")
+-                self.assertEqual(r.returncode, 1, r.stderr)
+-                self.assertIn(why, r.stderr)
+-                self.assertFalse(self.merges() or self.comments())
+-
+-    def test_logs_a_comment_then_merges_pinned_to_the_sha(self):
+-        r = self.run_script("--local-go", GO_URL, "--go-sha", SHA[:7], "50")
+-        self.assertEqual(r.returncode, 0, r.stderr)
+-        self.assertIn("WARNING: CI GATE SKIPPED", r.stderr)
+-        calls = self.calls()
+-        self.assertFalse([c for c in calls if "check-runs" in c], "the override must not read CI check runs")
+-        comments = self.comments()
+-        self.assertEqual(len(comments), 1, calls)
+-        for want in ("Merge override used", "release 1.2.0", SHA, GO_URL, "release-bot"):
+-            self.assertIn(want, comments[0])
+-        merge = "pr merge 50 --repo peakabhishek/cadence --merge --match-head-commit %s" % SHA
+-        self.assertIn(merge, calls)
+-        self.assertLess(calls.index(comments[0]), calls.index(merge), "log the override before merging")
+-
+-    def test_dry_run_posts_nothing(self):
+-        r = self.run_script("--dry-run", "--local-go", GO_URL, "--go-sha", SHA, "50")
+-        self.assertEqual(r.returncode, 0, r.stderr)
+-        self.assertIn("would comment on PR #50", r.stdout)
+-        self.assertIn("--match-head-commit %s" % SHA, r.stdout)
+-        self.assertFalse(self.merges() or self.comments())
+-
+-    def test_without_the_flag_the_env_var_changes_nothing(self):
+-        r = self.run_script("--dry-run", "50")
+-        self.assertEqual(r.returncode, 1, r.stderr)
+-        self.assertIn("no 'gate' check run", r.stderr)
+-
+-    def test_documented_as_one_time_in_the_runbook(self):
+-        flat = " ".join((ROOT / "docs" / "runbook.md").read_text("utf-8").split())
+-        self.assertIn("--local-go", flat)
+-        self.assertIn("one-time use only for 1.2.0", flat.lower())
+-        self.assertIn("remove it after 1.2.0", flat.lower())
+-
+-
+ class WorkflowWiringTest(unittest.TestCase):
+     def setUp(self):
+         self.ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text("utf-8")
