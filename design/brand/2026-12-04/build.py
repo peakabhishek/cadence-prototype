@@ -38,7 +38,7 @@ D = [
       palette=[("Primary · leaf","#1B5E3B"),("Hero · leaf-deep","#0F3D27"),("Accent · sun (decorative)","#F6D9A8"),("Accent · terracotta (decorative)","#C45C2A"),("Neutral · plaster","#F7F0E6"),("Neutral · surface","#FFFBF6"),("Neutral · text","#2A2118"),("Semantic · success","#1B5E3B"),("Semantic · warning","#74492B")]),
  dict(key="b", name="Haldi", font="Bricolage Grotesque", fvs="'opsz' 96, 'wdth' 85" , weight=800, ls="-0.045em", size=96,
       mark=mark_b, page="#F3EFE8",
-      hero="#F2A900", hero_word="#2A1C10", hero_label="#2A1C10", hero_fg="#2A1C10", hero_acc="#FFF8EE",
+      hero="#F2A900", hero_word="#2A1C10", hero_label="#2A1C10", hero_fg="#2A1C10", hero_acc="#1F6B45",
       panel="#FFF8EE", panel_label="#6B5640", panel_line="#EBDAC0",
       tiles=[("CREAM","#FFFFFF","#2A1C10","#1F6B45","#6B5640"),
              ("CURRY LEAF","#1F6B45","#FFF8EE","#F2A900","#FFF8EE"),
@@ -107,9 +107,9 @@ asyncio.run(main())
 # contrast
 rep={}
 for d in D:
-    r=[("Wordmark on hero",d["hero_word"],d["hero"]),("Mono labels on hero",d["hero_label"],d["hero"]),("Mono labels on surfaces panel",d["panel_label"],d["panel"]),("Mark on hero (graphic)",d["hero_fg"],d["hero"])]
+    r=[("Wordmark on hero",d["hero_word"],d["hero"]),("Mono labels on hero",d["hero_label"],d["hero"]),("Mono labels on surfaces panel",d["panel_label"],d["panel"]),("Mark on hero (graphic)",d["hero_fg"],d["hero"]),("Mark accent on hero (graphic)",d["hero_acc"],d["hero"])]
     for n,bg,fg,acc,cap in d["tiles"]:
-        r.append((f"{n} caption",cap,bg)); r.append((f"{n} mark (graphic)",fg,bg))
+        r.append((f"{n} caption",cap,bg)); r.append((f"{n} mark (graphic)",fg,bg)); r.append((f"{n} mark accent (graphic)",acc,bg))
     rep[d["key"]]=[(n,f,b,round(cr(f,b),2)) for n,f,b in r]
     for x in rep[d["key"]]: print(d["key"],x)
 json.dump(rep,open('contrast.json','w'),indent=1)

@@ -25,6 +25,12 @@
    10.81
   ],
   [
+   "Mark accent on hero (graphic)",
+   "#F6D9A8",
+   "#0F3D27",
+   8.97
+  ],
+  [
    "LEAF caption",
    "#F7F0E6",
    "#1B5E3B",
@@ -35,6 +41,12 @@
    "#F7F0E6",
    "#1B5E3B",
    6.85
+  ],
+  [
+   "LEAF mark accent (graphic)",
+   "#F6D9A8",
+   "#1B5E3B",
+   5.68
   ],
   [
    "PLASTER caption",
@@ -49,6 +61,12 @@
    10.81
   ],
   [
+   "PLASTER mark accent (graphic)",
+   "#C45C2A",
+   "#F7F0E6",
+   3.78
+  ],
+  [
    "SUN caption",
    "#5A3A12",
    "#F6D9A8",
@@ -59,6 +77,12 @@
    "#0F3D27",
    "#F6D9A8",
    8.97
+  ],
+  [
+   "SUN mark accent (graphic)",
+   "#C45C2A",
+   "#F6D9A8",
+   3.14
   ]
  ],
  "b": [
@@ -87,6 +111,12 @@
    8.22
   ],
   [
+   "Mark accent on hero (graphic)",
+   "#1F6B45",
+   "#F2A900",
+   3.22
+  ],
+  [
    "CREAM caption",
    "#6B5640",
    "#FFFFFF",
@@ -97,6 +127,12 @@
    "#2A1C10",
    "#FFFFFF",
    16.51
+  ],
+  [
+   "CREAM mark accent (graphic)",
+   "#1F6B45",
+   "#FFFFFF",
+   6.47
   ],
   [
    "CURRY LEAF caption",
@@ -111,6 +147,12 @@
    6.13
   ],
   [
+   "CURRY LEAF mark accent (graphic)",
+   "#F2A900",
+   "#1F6B45",
+   3.22
+  ],
+  [
    "MASALA caption",
    "#F2A900",
    "#2A1C10",
@@ -121,6 +163,12 @@
    "#FFF8EE",
    "#2A1C10",
    15.65
+  ],
+  [
+   "MASALA mark accent (graphic)",
+   "#F2A900",
+   "#2A1C10",
+   8.22
   ]
  ],
  "c": [
@@ -149,6 +197,12 @@
    16.03
   ],
   [
+   "Mark accent on hero (graphic)",
+   "#FF8A5B",
+   "#14161C",
+   7.78
+  ],
+  [
    "CARBON caption",
    "#A9ADB8",
    "#14161C",
@@ -161,6 +215,12 @@
    16.03
   ],
   [
+   "CARBON mark accent (graphic)",
+   "#FF8A5B",
+   "#14161C",
+   7.78
+  ],
+  [
    "DAWN caption",
    "#14161C",
    "#FF8A5B",
@@ -168,6 +228,12 @@
   ],
   [
    "DAWN mark (graphic)",
+   "#14161C",
+   "#FF8A5B",
+   7.78
+  ],
+  [
+   "DAWN mark accent (graphic)",
    "#14161C",
    "#FF8A5B",
    7.78
@@ -183,6 +249,12 @@
    "#14161C",
    "#F4F1EA",
    16.03
+  ],
+  [
+   "PAPER mark accent (graphic)",
+   "#C2410C",
+   "#F4F1EA",
+   4.59
   ]
  ]
 }
