@@ -1,0 +1,32 @@
+{
+ "full": {
+  "16px": {
+   "shapes": 1,
+   "areas_px": [
+    81
+   ]
+  },
+  "32px": {
+   "shapes": 1,
+   "areas_px": [
+    321
+   ]
+  }
+ },
+ "small": {
+  "16px": {
+   "shapes": 2,
+   "areas_px": [
+    85,
+    21
+   ]
+  },
+  "32px": {
+   "shapes": 2,
+   "areas_px": [
+    348,
+    89
+   ]
+  }
+ }
+}

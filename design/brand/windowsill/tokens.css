@@ -1,0 +1,74 @@
+/* PeakRoutine company brand tokens — Windowsill (approved 4 Dec 2026, Abhishek, via Friday).
+   Company brand only. Cadence and Peak Nutrition keep their own app tokens.
+   Every colour is copied from Cadence web/tokens.css (names in the comments). Prefix --pr- avoids clashes if a page loads both files.
+   Contrast for every text pair: contrast.md. Sun and terracotta are decorative only, never text.
+   Logo outlines use Fraunces 600 at its default optical size (opsz 9, SOFT 0), exactly as in the approved card. Use the SVG files for the logo, never live text. */
+:root {
+
+  /* Colour — primary */
+  --pr-leaf: #1B5E3B;             /* Primary actions, links, brand green; = Cadence --leaf */
+  --pr-leaf-deep: #0F3D27;        /* Hero colour, wordmark on light, headlines; = Cadence --leaf-deep */
+  --pr-leaf-wash: #E6EEE3;        /* Selected rows, soft green panels; = Cadence --leaf-wash */
+  --pr-on-leaf: #F7F0E6;          /* Text and mark on leaf or leaf-deep; = Cadence --on-leaf */
+
+  /* Colour — accent */
+  --pr-sun: #F6D9A8;              /* DECORATIVE ONLY: sun in the mark, glows. Never text; = Cadence --sun */
+  --pr-terracotta: #C45C2A;       /* DECORATIVE ONLY: sun in the light mark, pots. Never text; = Cadence --terracotta */
+
+  /* Colour — neutral */
+  --pr-bg: #F7F0E6;               /* Page background (plaster); = Cadence --bg */
+  --pr-surface: #FFFBF6;          /* Cards, panels, letterhead paper; = Cadence --surface */
+  --pr-text: #2A2118;             /* Body text; = Cadence --text */
+  --pr-text-muted: #5C5146;       /* Captions, labels, secondary text; = Cadence --text-muted */
+  --pr-line: #E6D7C4;             /* Hairlines (decorative, not text); = Cadence --line */
+  --pr-track: #EFE4D5;            /* Tracks, chips, empty wells; = Cadence --track */
+
+  /* Colour — semantic */
+  --pr-success: #1B5E3B;          /* Success (same as leaf); = Cadence --success */
+  --pr-warning-ink: #74492B;      /* Warning text (Cadence calls it wither-ink); = Cadence --wither-ink */
+  --pr-warning-bg: #F3E6D6;       /* Warning background; = Cadence --wither-bg */
+
+  /* Type — families (Google Fonts, SIL OFL 1.1) */
+  --pr-font-display: "Fraunces", Georgia, serif;/* Cadence: "Fraunces", Georgia, serif (identical) */
+  --pr-font-ui: "Source Sans 3", system-ui, sans-serif;/* identical */
+  --pr-font-mono: "Geist Mono", ui-monospace, monospace;/* Brand-only: small uppercase labels, as on the cards */
+
+  /* Type — scale (px / line-height / weight) */
+  --pr-fs-display: 56px;          /* display: line-height 1.05, weight 600, display; brand-only */
+  --pr-fs-h1: 44px;               /* h1: line-height 1.1, weight 600, display; = Cadence --fs-title-laptop */
+  --pr-fs-h2: 32px;               /* h2: line-height 1.15, weight 600, display; = Cadence --fs-title */
+  --pr-fs-h3: 24px;               /* h3: line-height 1.25, weight 600, display; brand-only */
+  --pr-fs-body-lg: 20px;          /* body-lg: line-height 1.45, weight 400, ui; brand-only */
+  --pr-fs-body: 17px;             /* body: line-height 1.45, weight 400, ui; = Cadence --fs-body */
+  --pr-fs-caption: 13px;          /* caption: line-height 1.4, weight 400, ui; = Cadence --fs-caption */
+  --pr-fs-label: 12px;            /* label: line-height 1.3, weight 500, mono; brand-only */
+  --pr-lh-body: 1.45;             /* = Cadence --lh-body */
+  --pr-label-tracking: 0.14em;    /* mono labels are uppercase with this tracking */
+
+  /* Spacing (base 8, same as Cadence) */
+  --pr-s-1: 4px;                  /* = Cadence --s-1 */
+  --pr-s-2: 8px;                  /* = Cadence --s-2 */
+  --pr-s-3: 12px;                 /* = Cadence --s-3 */
+  --pr-s-4: 16px;                 /* = Cadence --s-4 */
+  --pr-s-5: 24px;                 /* = Cadence --s-5 */
+  --pr-s-6: 32px;                 /* = Cadence --s-6 */
+  --pr-s-7: 40px;                 /* = Cadence --s-7 */
+  --pr-s-8: 48px;                 /* = Cadence --s-8 */
+  --pr-s-page: 64px;              /* = Cadence --s-page */
+
+  /* Radius */
+  --pr-r-input: 12px;             /* = Cadence --r-input */
+  --pr-r-card: 16px;              /* = Cadence --r-card */
+  --pr-r-panel: 18px;             /* brand-only: hero and surfaces panels on the brand cards */
+  --pr-r-sheet: 24px;             /* = Cadence --r-sheet */
+  --pr-r-pill: 999px;             /* = Cadence --r-pill */
+
+  /* Shadow */
+  --pr-shadow-card: 0 1px 0 rgba(92, 61, 46, 0.06), 0 8px 24px -12px rgba(92, 61, 46, 0.18); /* = Cadence --shadow-card */
+
+  /* Logo rules */
+  --pr-mark-min: 16px;
+  --pr-mark-small-below: 40px;
+  --pr-wordmark-min: 96px;
+  --pr-lockup-min: 120px;
+}
