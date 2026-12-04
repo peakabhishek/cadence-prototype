@@ -1,0 +1,188 @@
+{
+ "a": [
+  [
+   "Wordmark on hero",
+   "#F7F0E6",
+   "#0F3D27",
+   10.81
+  ],
+  [
+   "Mono labels on hero",
+   "#E6EEE3",
+   "#0F3D27",
+   10.31
+  ],
+  [
+   "Mono labels on surfaces panel",
+   "#5C5146",
+   "#FFFBF6",
+   7.49
+  ],
+  [
+   "Mark on hero (graphic)",
+   "#F7F0E6",
+   "#0F3D27",
+   10.81
+  ],
+  [
+   "LEAF caption",
+   "#F7F0E6",
+   "#1B5E3B",
+   6.85
+  ],
+  [
+   "LEAF mark (graphic)",
+   "#F7F0E6",
+   "#1B5E3B",
+   6.85
+  ],
+  [
+   "PLASTER caption",
+   "#5C5146",
+   "#F7F0E6",
+   6.82
+  ],
+  [
+   "PLASTER mark (graphic)",
+   "#0F3D27",
+   "#F7F0E6",
+   10.81
+  ],
+  [
+   "SUN caption",
+   "#5A3A12",
+   "#F6D9A8",
+   7.52
+  ],
+  [
+   "SUN mark (graphic)",
+   "#0F3D27",
+   "#F6D9A8",
+   8.97
+  ]
+ ],
+ "b": [
+  [
+   "Wordmark on hero",
+   "#2A1C10",
+   "#F2A900",
+   8.22
+  ],
+  [
+   "Mono labels on hero",
+   "#2A1C10",
+   "#F2A900",
+   8.22
+  ],
+  [
+   "Mono labels on surfaces panel",
+   "#6B5640",
+   "#FFF8EE",
+   6.57
+  ],
+  [
+   "Mark on hero (graphic)",
+   "#2A1C10",
+   "#F2A900",
+   8.22
+  ],
+  [
+   "CREAM caption",
+   "#6B5640",
+   "#FFFFFF",
+   6.93
+  ],
+  [
+   "CREAM mark (graphic)",
+   "#2A1C10",
+   "#FFFFFF",
+   16.51
+  ],
+  [
+   "CURRY LEAF caption",
+   "#FFF8EE",
+   "#1F6B45",
+   6.13
+  ],
+  [
+   "CURRY LEAF mark (graphic)",
+   "#FFF8EE",
+   "#1F6B45",
+   6.13
+  ],
+  [
+   "MASALA caption",
+   "#F2A900",
+   "#2A1C10",
+   8.22
+  ],
+  [
+   "MASALA mark (graphic)",
+   "#FFF8EE",
+   "#2A1C10",
+   15.65
+  ]
+ ],
+ "c": [
+  [
+   "Wordmark on hero",
+   "#F4F1EA",
+   "#14161C",
+   16.03
+  ],
+  [
+   "Mono labels on hero",
+   "#A9ADB8",
+   "#14161C",
+   8.06
+  ],
+  [
+   "Mono labels on surfaces panel",
+   "#A9ADB8",
+   "#1E212A",
+   7.16
+  ],
+  [
+   "Mark on hero (graphic)",
+   "#F4F1EA",
+   "#14161C",
+   16.03
+  ],
+  [
+   "CARBON caption",
+   "#A9ADB8",
+   "#14161C",
+   8.06
+  ],
+  [
+   "CARBON mark (graphic)",
+   "#F4F1EA",
+   "#14161C",
+   16.03
+  ],
+  [
+   "DAWN caption",
+   "#14161C",
+   "#FF8A5B",
+   7.78
+  ],
+  [
+   "DAWN mark (graphic)",
+   "#14161C",
+   "#FF8A5B",
+   7.78
+  ],
+  [
+   "PAPER caption",
+   "#4A4F5C",
+   "#F4F1EA",
+   7.26
+  ],
+  [
+   "PAPER mark (graphic)",
+   "#14161C",
+   "#F4F1EA",
+   16.03
+  ]
+ ]
+}
