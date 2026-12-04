@@ -49,6 +49,7 @@ Status: **first draft, Fri 4 Dec 2026, Iris (UI/UX).** Look and flows only; appr
 | 10b | Revoke tapped: 5 s “Revoking iPhone… Undo” toast, revoke sent only when it expires | (none: Mac only) | `png/10b-mac.png` |
 | 10c | Revoked (after the Undo window) | (none: Mac only) | `png/10c-mac.png` |
 | 10d | Update Cadence: old build meets the new server | `png/10d-phone.png` | `png/10d-mac.png` |
+| 10e | Devices list after reopening when a revoke was interrupted (closed or crashed in the 5 s Undo window): iPhone row normal again (“Last synced …”), line “Revoke didn’t finish. This phone still has access.” under it (same style as the warning), Revoke still there, no toast (Mac only) | (none: Mac only) | `png/10e-mac.png` |
 
 ## What the spec decided, and where it shows
 
@@ -56,7 +57,7 @@ Status: **first draft, Fri 4 Dec 2026, Iris (UI/UX).** Look and flows only; appr
 - **Offline never makes the app read-only.** No unsynced edits: nothing (3a). Under 24 h: the small row marker only (3b). From 24 h: “Not synced since Fri 4 Dec, your edits are saved on this device”, persistent, no dialog (5a). I drew a reassurance-line variant earlier; it is dropped, since Steve's rule is row markers only.
 - **Signed-out vs read-only.** A revoked device is signed out and empty (5d): its local cache is wiped (L3), so no goals are shown. Read-only states are only the migration cutover (5e) and a new or reset device during an outage (5f). None says “earlier edits waiting”.
 - **History and restore** (section 9): a late edit to a closed day sits in History (9h) as “Not applied, day closed”, with no Restore, and shows no merge note on the day screen (9i). Link on a goal, versions replaced in the last 30 days, one Restore per version, no compare, no per-field restore; empty, loading, error, 5 s Undo, offline restore.
-- **Devices** (10a-10c): Mac only, name, last sync in IST, Revoke with the loss warning always visible under it and a 5 s Undo instead of a confirm; **Update Cadence** (10d).
+- **Devices** (10a-10c, 10e): Mac only, name, last sync in IST, Revoke with the loss warning always visible under it and a 5 s Undo instead of a confirm. If the app closes or crashes inside that window, reopening shows the iPhone row back to normal with “Revoke didn’t finish. This phone still has access.” (10e), no toast. **Update Cadence** (10d).
 - “Updating Cadence”, “Saved to Sat 5 Dec” (#79), quiet “Synced”, and the day-boundary refusal “It’s a new day, so yesterday’s goals can’t be changed.” (8f, rule 9 / T1): as the spec has them. Copy marked “Iris” in the spec (error line, signed-out and read-only wording, History copy, Devices copy) is mine and flagged in the notes under each frame.
 
 ## Resolved since the first draft
