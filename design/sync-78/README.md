@@ -16,15 +16,18 @@ Status: **first draft, Fri 4 Dec 2026, Iris (UI/UX).** Look and flows only. Appr
 | 1 | Synced (steady state: green dot only) | `png/1-phone.png` | `png/1-mac.png` |
 | 2 | Syncing (arc; label only after 1 s) | `png/2-phone.png` | `png/2-mac.png` |
 | 3a | Offline, no unsynced edits: icon only, nothing else | `png/3a-phone.png` | `png/3a-mac.png` |
-| 3b | Offline with 3 held edits and a reassuring line | `png/3b-phone.png` | `png/3b-mac.png` |
+| 3b | Offline, edits held under 24 h: row markers only, as the spec says | `png/3b-phone.png` | `png/3b-mac.png` |
+| 3c | Variant of 3b with one reassurance line (needs Steve’s call) | `png/3c-phone.png` | `png/3c-mac.png` |
 | 4a | Merged, screen changed: “Updated from your phone / Mac”, about 3 s | `png/4a-phone.png` | `png/4a-mac.png` |
 | 4b | Merged, nothing on screen changed: nothing appears | `png/4b-phone.png` | `png/4b-mac.png` |
-| 5a | Edits held 24 h: “Not synced since Fri 4 Dec, your edits are saved on this device” + Try now | `png/5a-phone.png` | `png/5a-mac.png` |
-| 5b | Try now in progress | `png/5b-phone.png` | `png/5b-mac.png` |
-| 5c | Try now failed again (calm, last-tried time) | `png/5c-phone.png` | `png/5c-mac.png` |
+| 4c | A goal removed on one device comes back because the other device’s later edit won (spec 4.2 rule 5, check O5) | `png/4c-phone.png` | `png/4c-mac.png` |
+| 5a | Edits held 24 h: “Not synced since Fri 4 Dec, your edits are saved on this device” + Try again | `png/5a-phone.png` | `png/5a-mac.png` |
+| 5b | Try again in progress | `png/5b-phone.png` | `png/5b-mac.png` |
+| 5c | Error: server answered with an error (spec section 7 “Error”) | `png/5c-phone.png` | `png/5c-mac.png` |
+| 5d | Read-only fallback: server unreachable over 24 h, OneDrive copy shown read-only | `png/5d-phone.png` | `png/5d-mac.png` |
 | 6a | New device pulling data down (skeleton rows) | `png/6a-phone.png` | `png/6a-mac.png` |
 | 6b | New device, server has nothing yet (empty) | `png/6b-phone.png` | `png/6b-mac.png` |
-| 7a | First launch after update: moving OneDrive data and held changes (progress) | `png/7a-phone.png` | `png/7a-mac.png` |
+| 7a | First launch after update: “Updating Cadence” (progress, no new edits) | `png/7a-phone.png` | `png/7a-mac.png` |
 | 7b | Migration done | `png/7b-phone.png` | `png/7b-mac.png` |
 | 8a | Session running past midnight; header keeps Fri 4 Dec (DEV-31; Mac focus fix **#80**) | `png/8a-phone.png` | `png/8a-mac.png` |
 | 8b | Session ended after midnight: toast “Saved to Sat 5 Dec” (**#79**) | `png/8b-phone.png` | `png/8b-mac.png` |
@@ -32,27 +35,31 @@ Status: **first draft, Fri 4 Dec 2026, Iris (UI/UX).** Look and flows only. Appr
 | 8d | Tab left open overnight, waking up (syncing) | `png/8d-phone.png` | `png/8d-mac.png` |
 | 8e | Woken: header Sat 5 Dec, synced, no note | `png/8e-phone.png` | `png/8e-mac.png` |
 
-## Decided by Steve, 4 Dec (treated as spec)
+## Source of the wording
 
-1. **Merge note.** Show “Updated from your phone” (or “from your Mac”) only when something on the open screen changes because of the other device. One line, fades after about 3 s, no tap. If the merge does not change what is on screen, show nothing (frame 4b).
-2. **Offline warning.** Nothing while there are no unsynced edits, however long offline (3a). Once unsynced edits have been held for 24 h, a quiet persistent line until sync: “Not synced since Fri 4 Dec, your edits are saved on this device”. No dialog (5a).
+Spec: [Cadence shared server sync V1 (#78)](https://app.notion.com/p/42c0cf07a801814dac8fc828d51e29d1), Steve, 4 Dec 2026 (draft). Wording used exactly as given:
 
-## Steve's working assumptions, pending Abhishek (not design decisions)
-
-- Only Abhishek uses it.
-- Friday has read-only access.
-- India-hosted server with a nightly OneDrive backup.
-- Latest edit wins, with history kept.
+- “Updated from your phone” (Mac) and “Updated from your Mac” (phone), one line, fades after about 3 s, only when something on the open screen changed because of the other device (frames 4a, 4c); nothing when nothing changed (4b).
+- “Not synced since <day>, your edits are saved on this device”, persistent and quiet, no dialog, after 24 h of unsynced edits (5a). Nothing while offline with no unsynced edits (3a); only the existing row marker under 24 h (3b).
+- “Updating Cadence” during migration, no new edits (7a).
+- “Saved to Sat 5 Dec” only when the save day differs from the header day, #79 (8b).
+- Quiet “Synced” detail (1).
+- Spec says “copy: Iris” for the error line, the read-only banner and the held-edits line; those are my wording, marked in the notes under each frame.
 
 ## Open questions for Steve's spec
 
-1. Hover and VoiceOver text for the synced dot: “Synced · just now”, or just “Synced”?
-2. **Pairing a new device** (frame 6): how does a new phone or Mac prove it is Abhishek's? Frames assume it is already paired. Auth is a spec question, not a design one.
-3. **Editing during migration** (frame 7): drawn as read-only because it should take seconds. If it can take long, Today must stay usable.
-4. **“History kept”:** is there any way to see or restore an edit that lost? Not designed.
-5. After days offline with held edits: is a backup or export escape hatch wanted? Not designed.
-6. “Nothing is deleted” on the migration screen assumes OneDrive stays as the nightly backup (assumption above).
-7. The old Mac footer “Saved · OneDrive folder” is removed in these frames; the header dot replaces it.
+1. **History and restore: not designed.** Spec 4.4 says the merge note opens history, and Steve's open question 7 asks where history lives. Scope is open with Steve, so no history screen is in this draft.
+2. **Is the merge note tappable?** Spec 4.4 / section 7 say it opens history; Steve's earlier call was “no tap”. Drawn as plain text until answered.
+3. **Offline under 24 h:** section 7 says “Nothing beyond the existing row marker”, drawn in 3b. My original reassurance line (“Offline. 3 changes are saved on this phone and will sync when you’re back.”) is kept as variant 3c. Does Steve want it, or does 3b stand?
+4. **Read-only fallback (5d):** the spec says read-only and also “queues edits”. Drawn as: list read-only, Add goal and Start focusing dimmed, earlier edits waiting. Can a new edit be made in that state?
+5. **Pairing a new device** (spec open question 6): frame 6 assumes the device is already paired.
+6. After days offline with held edits: is a backup or export escape hatch wanted? Not designed.
+7. Not drawn yet, listed in spec section 6: Devices list and revoke, signed out after revoke, “update Cadence” for old builds, history list and restore.
+8. The old Mac footer “Saved · OneDrive folder” is removed in these frames; the header dot replaces it.
+
+## Steve's assumptions, pending Abhishek (not design decisions)
+
+Only Abhishek uses it. Friday has read-only access. India-hosted server with a nightly OneDrive backup. Latest edit wins per field, with history kept (restorable). “Latest” means latest to reach the server.
 
 ## Linked issues
 
