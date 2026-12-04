@@ -66,6 +66,7 @@ section.sec{padding-top:var(--s-8)}
 .ph .sb .sig{display:flex;gap:6px;align-items:center}
 .ph .nav{height:var(--ios-nav-h);flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--ios-margin) 0 var(--s-2)}
 .ph .nav .ind{padding-left:var(--s-2)}
+.ph .nav .sdate{font:var(--ios-subhead);color:var(--ios-label-2);padding-right:var(--s-1)}
 .ph .plus{width:36px;height:36px;border-radius:50%;background:var(--ios-tint-wash);color:var(--ios-tint);display:grid;place-items:center}
 .ph .scroll{flex:1;min-height:0;position:relative}
 .ph h1{margin:var(--s-2) var(--ios-margin) 0;font:var(--ios-large-title);letter-spacing:var(--ios-tracking-tight)}
