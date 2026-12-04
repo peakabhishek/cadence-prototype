@@ -1,0 +1,14 @@
+/* Cadence sync states (#78): semantic ALIASES only. Every value is an existing token from tokens.css.
+   No new colour values are introduced. Proposed names for the build; Linus can inline the var() if he prefers.
+   Iris (Design), 4 Dec 2026. */
+:root {
+  --sync-ok: var(--leaf);                 /* synced dot, syncing arc (6.85:1 on --bg, see contrast.md) */
+  --sync-quiet: var(--text-muted);        /* offline icon and label, no unsynced edits to worry about */
+  --sync-note-bg: var(--leaf-wash);       /* held-edits note (same as the #54 syncHeld note) */
+  --sync-note-ink: var(--leaf-deep);
+  --sync-stale-bg: var(--wither-bg);      /* only after 24 h of unsynced edits: calm brown, never red */
+  --sync-stale-ink: var(--wither-ink);
+  --sync-action: var(--leaf-deep);        /* "Try now" text button */
+  --sync-flash: var(--leaf-wash);         /* row that changed because of the other device, ~3 s */
+  --sync-fade-ms: 3000ms;                 /* merge note visible time (Steve: about 3 s, no tap) */
+}
